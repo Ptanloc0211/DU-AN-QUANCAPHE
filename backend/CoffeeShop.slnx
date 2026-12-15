@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CoffeeShop.API/CoffeeShop.API.csproj" />
+    <Project Path="src/CoffeeShop.Application/CoffeeShop.Application.csproj" />
+    <Project Path="src/CoffeeShop.Domain/CoffeeShop.Domain.csproj" />
+    <Project Path="src/CoffeeShop.Infrastructure/CoffeeShop.Infrastructure.csproj" />
+  </Folder>
+</Solution>

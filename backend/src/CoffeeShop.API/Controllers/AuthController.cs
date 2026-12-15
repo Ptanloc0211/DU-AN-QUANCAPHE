@@ -1,0 +1,43 @@
+using System.Security.Claims;
+using CoffeeShop.Application.Common;
+using CoffeeShop.Application.DTOs;
+using CoffeeShop.Application.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace CoffeeShop.API.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+public class AuthController(AuthService authService) : ControllerBase
+{
+    [HttpPost("register")]
+    public async Task<ActionResult<ApiResponse<AuthResponse>>> Register(RegisterRequest request, CancellationToken ct)
+    {
+        var result = await authService.RegisterAsync(request, ct);
+        return Ok(ApiResponse<AuthResponse>.Ok(result, "Registered successfully."));
+    }
+
+    [HttpPost("login")]
+    public async Task<ActionResult<ApiResponse<AuthResponse>>> Login(LoginRequest request, CancellationToken ct)
+    {
+        var result = await authService.LoginAsync(request, ct);
+        return Ok(ApiResponse<AuthResponse>.Ok(result, "Logged in successfully."));
+    }
+
+    [HttpPost("refresh")]
+    public async Task<ActionResult<ApiResponse<AuthResponse>>> Refresh(RefreshTokenRequest request, CancellationToken ct)
+    {
+        var result = await authService.RefreshTokenAsync(request, ct);
+        return Ok(ApiResponse<AuthResponse>.Ok(result));
+    }
+
+    [Authorize]
+    [HttpGet("me")]
+    public async Task<ActionResult<ApiResponse<UserProfileDto>>> Me(CancellationToken ct)
+    {
+        var userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var profile = await authService.GetProfileAsync(userId, ct);
+        return Ok(ApiResponse<UserProfileDto>.Ok(profile));
+    }
+}
