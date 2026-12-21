@@ -37,6 +37,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         modelBuilder.Entity<Product>(e =>
         {
             e.Property(x => x.Name).HasMaxLength(200).IsRequired();
+            e.HasIndex(x => x.CategoryId);
             e.HasOne(x => x.Category)
                 .WithMany(c => c.Products)
                 .HasForeignKey(x => x.CategoryId)
@@ -46,7 +47,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         modelBuilder.Entity<ProductVariant>(e =>
         {
             e.Property(x => x.SizeName).HasMaxLength(30).IsRequired();
-            e.Property(x => x.Price).HasColumnType("decimal(18,2)");
+            e.Property(x => x.Price).HasColumnType("numeric(18,2)");
             e.HasOne(x => x.Product)
                 .WithMany(p => p.Variants)
                 .HasForeignKey(x => x.ProductId)
@@ -56,7 +57,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         modelBuilder.Entity<Topping>(e =>
         {
             e.Property(x => x.Name).HasMaxLength(120).IsRequired();
-            e.Property(x => x.Price).HasColumnType("decimal(18,2)");
+            e.Property(x => x.Price).HasColumnType("numeric(18,2)");
         });
 
         modelBuilder.Entity<CafeTable>(e =>
@@ -70,17 +71,19 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         {
             e.HasIndex(x => x.Code).IsUnique();
             e.Property(x => x.Code).HasMaxLength(40).IsRequired();
-            e.Property(x => x.MaxDiscountAmount).HasColumnType("decimal(18,2)");
-            e.Property(x => x.MinOrderAmount).HasColumnType("decimal(18,2)");
+            e.Property(x => x.MaxDiscountAmount).HasColumnType("numeric(18,2)");
+            e.Property(x => x.MinOrderAmount).HasColumnType("numeric(18,2)");
         });
 
         modelBuilder.Entity<Order>(e =>
         {
             e.HasIndex(x => x.OrderCode).IsUnique();
+            e.HasIndex(x => x.Status);
+            e.HasIndex(x => x.CreatedAt);
             e.Property(x => x.OrderCode).HasMaxLength(40).IsRequired();
-            e.Property(x => x.SubTotal).HasColumnType("decimal(18,2)");
-            e.Property(x => x.DiscountAmount).HasColumnType("decimal(18,2)");
-            e.Property(x => x.TotalAmount).HasColumnType("decimal(18,2)");
+            e.Property(x => x.SubTotal).HasColumnType("numeric(18,2)");
+            e.Property(x => x.DiscountAmount).HasColumnType("numeric(18,2)");
+            e.Property(x => x.TotalAmount).HasColumnType("numeric(18,2)");
             e.HasOne(x => x.User)
                 .WithMany(u => u.Orders)
                 .HasForeignKey(x => x.UserId)
@@ -89,13 +92,17 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
                 .WithMany(t => t.Orders)
                 .HasForeignKey(x => x.TableId)
                 .OnDelete(DeleteBehavior.SetNull);
+            e.HasOne(x => x.Voucher)
+                .WithMany()
+                .HasForeignKey(x => x.VoucherId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
 
         modelBuilder.Entity<OrderItem>(e =>
         {
             e.Property(x => x.ProductName).HasMaxLength(200).IsRequired();
             e.Property(x => x.SizeName).HasMaxLength(30).IsRequired();
-            e.Property(x => x.UnitPrice).HasColumnType("decimal(18,2)");
+            e.Property(x => x.UnitPrice).HasColumnType("numeric(18,2)");
             e.HasOne(x => x.Order)
                 .WithMany(o => o.Items)
                 .HasForeignKey(x => x.OrderId)
@@ -105,7 +112,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         modelBuilder.Entity<OrderItemTopping>(e =>
         {
             e.Property(x => x.ToppingName).HasMaxLength(120).IsRequired();
-            e.Property(x => x.ToppingPrice).HasColumnType("decimal(18,2)");
+            e.Property(x => x.ToppingPrice).HasColumnType("numeric(18,2)");
             e.HasOne(x => x.OrderItem)
                 .WithMany(i => i.Toppings)
                 .HasForeignKey(x => x.OrderItemId)
@@ -114,7 +121,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
         modelBuilder.Entity<Payment>(e =>
         {
-            e.Property(x => x.Amount).HasColumnType("decimal(18,2)");
+            e.Property(x => x.Amount).HasColumnType("numeric(18,2)");
             e.HasOne(x => x.Order)
                 .WithOne(o => o.Payment)
                 .HasForeignKey<Payment>(x => x.OrderId)
