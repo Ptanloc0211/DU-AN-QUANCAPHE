@@ -48,7 +48,7 @@ export default function LoginPage() {
           <Coffee className="w-6 h-6 text-coffee-700" />
         </div>
         <h1 className="text-2xl font-bold text-coffee-900">
-          {isRegister ? 'Tao tai khoan moi' : 'Dang nhap Roast & Brew'}
+          {isRegister ? 'Tạo tài khoản mới' : 'Đăng nhập Roast & Brew'}
         </h1>
       </div>
 
@@ -62,7 +62,7 @@ export default function LoginPage() {
         {isRegister && (
           <>
             <div>
-              <label className="block text-sm font-medium mb-1">Ho va ten</label>
+              <label className="block text-sm font-medium mb-1">Họ và tên</label>
               <input
                 type="text"
                 required
@@ -72,7 +72,7 @@ export default function LoginPage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1">So dien thoai</label>
+              <label className="block text-sm font-medium mb-1">Số điện thoại</label>
               <input
                 type="text"
                 required
@@ -96,7 +96,7 @@ export default function LoginPage() {
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-1">Mat khau</label>
+          <label className="block text-sm font-medium mb-1">Mật khẩu</label>
           <input
             type="password"
             required
@@ -111,7 +111,7 @@ export default function LoginPage() {
           disabled={loading}
           className="w-full py-2.5 rounded-lg bg-coffee-700 text-white font-semibold hover:bg-coffee-900 transition disabled:opacity-50"
         >
-          {loading ? 'Dang xu ly...' : isRegister ? 'Dang ky' : 'Dang nhap'}
+          {loading ? 'Đang xử lý...' : isRegister ? 'Đăng ký' : 'Đăng nhập'}
         </button>
       </form>
 
@@ -121,26 +121,26 @@ export default function LoginPage() {
           onClick={() => setIsRegister(!isRegister)}
           className="text-coffee-700 hover:underline font-medium"
         >
-          {isRegister ? 'Da co tai khoan? Dang nhap' : 'Chua co tai khoan? Dang ky ngay'}
+          {isRegister ? 'Đã có tài khoản? Đăng nhập' : 'Chưa có tài khoản? Đăng ký ngay'}
         </button>
       </div>
 
       <div className="mt-6 pt-4 border-t border-stone-200">
-        <p className="text-xs text-stone-500 mb-2">Tai khoan demo (sau khi backend seed):</p>
+        <p className="text-xs text-stone-500 mb-2">Tài khoản demo (sau khi backend seed):</p>
         <div className="grid grid-cols-3 gap-2 text-xs">
           <button
             type="button"
             onClick={() => fillDemo('customer@coffeeshop.vn', 'Customer@123')}
             className="px-2 py-1.5 rounded bg-coffee-50 border border-coffee-200 hover:bg-coffee-100"
           >
-            Khach hang
+            Khách hàng
           </button>
           <button
             type="button"
             onClick={() => fillDemo('staff@coffeeshop.vn', 'Staff@123')}
             className="px-2 py-1.5 rounded bg-coffee-50 border border-coffee-200 hover:bg-coffee-100"
           >
-            Nhan vien POS
+            Nhân viên POS
           </button>
           <button
             type="button"

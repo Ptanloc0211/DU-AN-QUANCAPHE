@@ -67,25 +67,25 @@ export default function AdminPage() {
 
   return (
     <div className="space-y-8">
-      <h1 className="text-2xl font-bold text-coffee-900">Dashboard Quan Tri</h1>
+      <h1 className="text-2xl font-bold text-coffee-900">Dashboard Quản Trị</h1>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white p-5 rounded-2xl border border-coffee-200">
-          <p className="text-xs text-stone-500 uppercase">Doanh thu hom nay</p>
+          <p className="text-xs text-stone-500 uppercase">Doanh thu hôm nay</p>
           <p className="text-2xl font-bold text-coffee-700 mt-1">
             {formatVnd(summary?.todayRevenue || 0)}
           </p>
         </div>
         <div className="bg-white p-5 rounded-2xl border border-coffee-200">
-          <p className="text-xs text-stone-500 uppercase">Don hom nay</p>
+          <p className="text-xs text-stone-500 uppercase">Đơn hôm nay</p>
           <p className="text-2xl font-bold text-coffee-900 mt-1">{summary?.todayOrdersCount || 0}</p>
         </div>
         <div className="bg-white p-5 rounded-2xl border border-coffee-200">
-          <p className="text-xs text-stone-500 uppercase">Don dang xu ly</p>
+          <p className="text-xs text-stone-500 uppercase">Đơn đang xử lý</p>
           <p className="text-2xl font-bold text-amber-600 mt-1">{summary?.pendingOrdersCount || 0}</p>
         </div>
         <div className="bg-white p-5 rounded-2xl border border-coffee-200">
-          <p className="text-xs text-stone-500 uppercase">Mon dang mo ban</p>
+          <p className="text-xs text-stone-500 uppercase">Món đang mở bán</p>
           <p className="text-2xl font-bold text-emerald-700 mt-1">{summary?.activeProductsCount || 0}</p>
         </div>
       </div>
@@ -97,10 +97,10 @@ export default function AdminPage() {
         >
           <h2 className="text-lg font-bold text-coffee-900 flex items-center gap-2">
             <Plus className="w-5 h-5" />
-            <span>Them mon moi</span>
+            <span>Thêm món mới</span>
           </h2>
           <div>
-            <label className="block text-sm font-medium mb-1">Danh muc</label>
+            <label className="block text-sm font-medium mb-1">Danh mục</label>
             <select
               required
               value={form.categoryId || categories[0]?.id || ''}
@@ -115,7 +115,7 @@ export default function AdminPage() {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1">Ten mon</label>
+            <label className="block text-sm font-medium mb-1">Tên món</label>
             <input
               type="text"
               required
@@ -125,7 +125,7 @@ export default function AdminPage() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1">Mo ta</label>
+            <label className="block text-sm font-medium mb-1">Mô tả</label>
             <input
               type="text"
               value={form.description}
@@ -135,7 +135,7 @@ export default function AdminPage() {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-sm font-medium mb-1">Gia Size M</label>
+              <label className="block text-sm font-medium mb-1">Giá Size M</label>
               <input
                 type="number"
                 required
@@ -145,7 +145,7 @@ export default function AdminPage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1">Gia Size L</label>
+              <label className="block text-sm font-medium mb-1">Giá Size L</label>
               <input
                 type="number"
                 required
@@ -160,12 +160,12 @@ export default function AdminPage() {
             disabled={createMutation.isPending}
             className="w-full py-2.5 rounded-xl bg-coffee-700 text-white font-semibold hover:bg-coffee-900 transition"
           >
-            Luu mon moi
+            Lưu món mới
           </button>
         </form>
 
         <div className="lg:col-span-2 bg-white p-6 rounded-2xl border border-coffee-200">
-          <h2 className="text-lg font-bold text-coffee-900 mb-4">Danh sach Menu</h2>
+          <h2 className="text-lg font-bold text-coffee-900 mb-4">Danh sách Menu</h2>
           <div className="divide-y divide-stone-100">
             {products.map((p) => (
               <div key={p.id} className="py-3 flex items-center justify-between gap-4">

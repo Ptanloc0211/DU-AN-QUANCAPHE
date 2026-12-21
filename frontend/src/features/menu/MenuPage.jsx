@@ -31,9 +31,9 @@ export default function MenuPage() {
   return (
     <div>
       <section className="rounded-2xl bg-gradient-to-r from-coffee-900 to-coffee-700 text-white p-8 mb-8">
-        <h1 className="text-3xl font-bold">Huong vi ca phe rang moc moi ngay</h1>
+        <h1 className="text-3xl font-bold">Hương vị cà phê rang mộc mỗi ngày</h1>
         <p className="text-coffee-100 mt-2 max-w-xl">
-          Chon mon yeu thich, tuy chinh Size, luong da/duong va topping theo gu cua ban.
+          Chọn món yêu thích, tùy chỉnh Size, lượng đá/đường và topping theo gu của bạn.
         </p>
       </section>
 
@@ -46,7 +46,7 @@ export default function MenuPage() {
               : 'bg-white border border-coffee-200 hover:bg-coffee-100'
           }`}
         >
-          Tat ca
+          Tất cả
         </button>
         {categories.map((cat) => (
           <button
@@ -64,7 +64,7 @@ export default function MenuPage() {
       </div>
 
       {isLoading ? (
-        <div className="text-center py-12 text-stone-500">Dang tai menu...</div>
+        <div className="text-center py-12 text-stone-500">Đang tải menu...</div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {products.map((product) => {
@@ -100,7 +100,7 @@ export default function MenuPage() {
                       className="flex items-center gap-1 px-3.5 py-2 rounded-xl bg-coffee-700 text-white text-sm font-medium hover:bg-coffee-900 transition"
                     >
                       <Plus className="w-4 h-4" />
-                      <span>Chon mon</span>
+                      <span>Chọn món</span>
                     </button>
                   </div>
                 </div>

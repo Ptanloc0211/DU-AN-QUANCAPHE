@@ -34,23 +34,23 @@ export default function MainLayout() {
             </Link>
             <Link to="/checkout" className={navLinkClass('/checkout')}>
               <ShoppingBag className="w-4 h-4" />
-              <span>Gio hang ({cartCount})</span>
+              <span>Giỏ hàng ({cartCount})</span>
             </Link>
             {user && (
               <Link to="/orders" className={navLinkClass('/orders')}>
-                Don cua toi
+                Đơn của tôi
               </Link>
             )}
             {isStaffOrAdmin && (
               <Link to="/pos" className={navLinkClass('/pos')}>
                 <Monitor className="w-4 h-4" />
-                <span>Quay POS</span>
+                <span>Quầy POS</span>
               </Link>
             )}
             {isAdmin && (
               <Link to="/admin" className={navLinkClass('/admin')}>
                 <LayoutDashboard className="w-4 h-4" />
-                <span>Quan tri</span>
+                <span>Quản trị</span>
               </Link>
             )}
           </nav>
@@ -70,7 +70,7 @@ export default function MainLayout() {
                   className="flex items-center gap-1 text-sm text-stone-600 hover:text-red-600"
                 >
                   <LogOut className="w-4 h-4" />
-                  <span className="hidden sm:inline">Dang xuat</span>
+                  <span className="hidden sm:inline">Đăng xuất</span>
                 </button>
               </div>
             ) : (
@@ -78,7 +78,7 @@ export default function MainLayout() {
                 to="/login"
                 className="px-4 py-1.5 rounded-lg bg-coffee-700 text-white text-sm font-medium hover:bg-coffee-900 transition"
               >
-                Dang nhap
+                Đăng nhập
               </Link>
             )}
           </div>

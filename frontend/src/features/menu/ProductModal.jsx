@@ -55,7 +55,7 @@ export default function ProductModal({ product, toppings, onClose }) {
         <p className="text-sm text-stone-500 mt-1">{product.description}</p>
 
         <div className="mt-5">
-          <h3 className="text-sm font-semibold mb-2">Chon Size</h3>
+          <h3 className="text-sm font-semibold mb-2">Chọn Size</h3>
           <div className="flex flex-wrap gap-2">
             {product.variants.map((variant) => (
               <button
@@ -75,7 +75,7 @@ export default function ProductModal({ product, toppings, onClose }) {
 
         <div className="mt-5 grid grid-cols-2 gap-4">
           <div>
-            <h3 className="text-sm font-semibold mb-2">Muc Da</h3>
+            <h3 className="text-sm font-semibold mb-2">Mức Đá</h3>
             <div className="flex gap-2">
               {[0, 50, 100].map((val) => (
                 <button
@@ -93,7 +93,7 @@ export default function ProductModal({ product, toppings, onClose }) {
             </div>
           </div>
           <div>
-            <h3 className="text-sm font-semibold mb-2">Muc Duong</h3>
+            <h3 className="text-sm font-semibold mb-2">Mức Đường</h3>
             <div className="flex gap-2">
               {[0, 50, 100].map((val) => (
                 <button
@@ -114,7 +114,7 @@ export default function ProductModal({ product, toppings, onClose }) {
 
         {toppings.length > 0 && (
           <div className="mt-5">
-            <h3 className="text-sm font-semibold mb-2">Them Topping</h3>
+            <h3 className="text-sm font-semibold mb-2">Thêm Topping</h3>
             <div className="space-y-2">
               {toppings.map((topping) => (
                 <label
@@ -140,10 +140,10 @@ export default function ProductModal({ product, toppings, onClose }) {
         )}
 
         <div className="mt-5">
-          <label className="block text-sm font-semibold mb-1">Ghi chu cho quan</label>
+          <label className="block text-sm font-semibold mb-1">Ghi chú cho quán</label>
           <input
             type="text"
-            placeholder="Vi du: it ngot, mang di..."
+            placeholder="Ví dụ: ít ngọt, mang đi..."
             value={note}
             onChange={(e) => setNote(e.target.value)}
             className="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm"
@@ -171,7 +171,7 @@ export default function ProductModal({ product, toppings, onClose }) {
             onClick={handleAddToCart}
             className="flex-1 py-3 px-4 rounded-xl bg-coffee-700 text-white font-semibold hover:bg-coffee-900 transition"
           >
-            Them vao gio - {formatVnd(totalPrice)}
+            Thêm vào giỏ - {formatVnd(totalPrice)}
           </button>
         </div>
       </div>

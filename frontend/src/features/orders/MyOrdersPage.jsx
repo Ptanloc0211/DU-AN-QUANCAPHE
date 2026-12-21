@@ -12,15 +12,15 @@ export default function MyOrdersPage() {
   const orders = data?.data || []
 
   if (isLoading) {
-    return <div className="text-center py-12 text-stone-500">Dang tai don hang...</div>
+    return <div className="text-center py-12 text-stone-500">Đang tải đơn hàng...</div>
   }
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold text-coffee-900">Don hang cua toi</h1>
+      <h1 className="text-2xl font-bold text-coffee-900">Đơn hàng của tôi</h1>
       {orders.length === 0 ? (
         <div className="bg-white p-8 rounded-2xl border border-coffee-200 text-center text-stone-500">
-          Ban chua co don hang nao.
+          Bạn chưa có đơn hàng nào.
         </div>
       ) : (
         <div className="space-y-4">
@@ -65,7 +65,7 @@ export default function MyOrdersPage() {
                     {order.paymentMethod}
                   </span>
                   <span className="text-base font-bold text-coffee-700">
-                    Tong: {formatVnd(order.totalAmount)}
+                    Tổng: {formatVnd(order.totalAmount)}
                   </span>
                 </div>
               </div>

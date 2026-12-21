@@ -14,7 +14,7 @@ public static class DbSeeder
             context.Users.AddRange(
                 new User
                 {
-                    FullName = "Admin Quan Ca Phe",
+                    FullName = "Admin Quán Cà Phê",
                     Email = "admin@coffeeshop.vn",
                     PhoneNumber = "0900000001",
                     PasswordHash = passwordHasher.Hash("Admin@123"),
@@ -22,7 +22,7 @@ public static class DbSeeder
                 },
                 new User
                 {
-                    FullName = "Nhan Vien Pha Che",
+                    FullName = "Nhân Viên Pha Chế",
                     Email = "staff@coffeeshop.vn",
                     PhoneNumber = "0900000002",
                     PasswordHash = passwordHasher.Hash("Staff@123"),
@@ -30,7 +30,7 @@ public static class DbSeeder
                 },
                 new User
                 {
-                    FullName = "Nguyen Van Khach",
+                    FullName = "Nguyễn Văn Khách",
                     Email = "customer@coffeeshop.vn",
                     PhoneNumber = "0900000003",
                     PasswordHash = passwordHasher.Hash("Customer@123"),
@@ -42,9 +42,9 @@ public static class DbSeeder
 
         if (!await context.Categories.AnyAsync())
         {
-            var catCoffee = new Category { Name = "Ca Phe", Description = "Ca phe phin & Espresso", DisplayOrder = 1 };
-            var catTea = new Category { Name = "Tra Trai Cay & Tra Sua", Description = "Tra thanh mat & tra sua dam vi", DisplayOrder = 2 };
-            var catCake = new Category { Name = "Banh Ngot", Description = "Banh an kem ca phe", DisplayOrder = 3 };
+            var catCoffee = new Category { Name = "Cà Phê", Description = "Cà phê phin & Espresso", DisplayOrder = 1 };
+            var catTea = new Category { Name = "Trà Trái Cây & Trà Sữa", Description = "Trà thanh mát & trà sữa đậm vị", DisplayOrder = 2 };
+            var catCake = new Category { Name = "Bánh Ngọt", Description = "Bánh ăn kèm cà phê", DisplayOrder = 3 };
 
             context.Categories.AddRange(catCoffee, catTea, catCake);
 
@@ -52,8 +52,8 @@ public static class DbSeeder
                 new Product
                 {
                     Category = catCoffee,
-                    Name = "Ca Phe Sua Da",
-                    Description = "Ca phe Robusta rang moc pha phin truyen thong ket hop sua dac.",
+                    Name = "Cà Phê Sữa Đá",
+                    Description = "Cà phê Robusta rang mộc pha phin truyền thống kết hợp sữa đặc.",
                     ImageUrl = "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=600",
                     Variants =
                     [
@@ -65,8 +65,8 @@ public static class DbSeeder
                 new Product
                 {
                     Category = catCoffee,
-                    Name = "Bac Xiu",
-                    Description = "Nhieu sua tuoi beo ngay hoa quyen cung chut ca phe thom.",
+                    Name = "Bạc Xỉu",
+                    Description = "Nhiều sữa tươi béo ngậy hòa quyện cùng chút cà phê thơm.",
                     ImageUrl = "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=600",
                     Variants =
                     [
@@ -78,7 +78,7 @@ public static class DbSeeder
                 {
                     Category = catCoffee,
                     Name = "Caramel Macchiato",
-                    Description = "Espresso nong hoac da cung sua tuoi tao bot min va sot caramel.",
+                    Description = "Espresso nóng hoặc đá cùng sữa tươi tạo bọt mịn và sốt caramel.",
                     ImageUrl = "https://images.unsplash.com/photo-1485808191679-5f86510681a2?w=600",
                     Variants =
                     [
@@ -89,8 +89,8 @@ public static class DbSeeder
                 new Product
                 {
                     Category = catTea,
-                    Name = "Tra Dao Cam Sa",
-                    Description = "Tra den u lanh ket hop dao mieng gion, cam vang va huong sa.",
+                    Name = "Trà Đào Cam Sả",
+                    Description = "Trà đen ủ lạnh kết hợp đào miếng giòn, cam vàng và hương sả.",
                     ImageUrl = "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=600",
                     Variants =
                     [
@@ -101,8 +101,8 @@ public static class DbSeeder
                 new Product
                 {
                     Category = catTea,
-                    Name = "Tra Sua O Long Nuong",
-                    Description = "Tra O Long rang thom ket hop kem sua beo ngot diu.",
+                    Name = "Trà Sữa Ô Long Nướng",
+                    Description = "Trà Ô Long rang thơm kết hợp kem sữa béo ngọt dịu.",
                     ImageUrl = "https://images.unsplash.com/photo-1558857563-b371033873b8?w=600",
                     Variants =
                     [
@@ -113,8 +113,8 @@ public static class DbSeeder
                 new Product
                 {
                     Category = catCake,
-                    Name = "Croissant Bo Phap",
-                    Description = "Banh sung bo ngan lop gion tan, thom lung mui bo.",
+                    Name = "Croissant Bơ Pháp",
+                    Description = "Bánh sừng bò ngàn lớp giòn tan, thơm lừng mùi bơ.",
                     ImageUrl = "https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=600",
                     Variants =
                     [
@@ -127,10 +127,10 @@ public static class DbSeeder
         if (!await context.Toppings.AnyAsync())
         {
             context.Toppings.AddRange(
-                new Topping { Name = "Tran chau trang", Price = 10000 },
+                new Topping { Name = "Trân châu trắng", Price = 10000 },
                 new Topping { Name = "Kem Cheese (Macchiato)", Price = 12000 },
-                new Topping { Name = "Thach ca phe", Price = 8000 },
-                new Topping { Name = "Them Shot Espresso", Price = 15000 }
+                new Topping { Name = "Thạch cà phê", Price = 8000 },
+                new Topping { Name = "Thêm Shot Espresso", Price = 15000 }
             );
         }
 
@@ -141,7 +141,7 @@ public static class DbSeeder
                 context.CafeTables.Add(new CafeTable
                 {
                     TableCode = $"B0{i}",
-                    Name = $"Ban {i:00}",
+                    Name = $"Bàn {i:00}",
                     Capacity = i <= 4 ? 4 : 6,
                     Status = TableStatus.Available
                 });

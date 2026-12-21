@@ -67,26 +67,26 @@ export default function CheckoutPage() {
   if (createdOrder) {
     return (
       <div className="max-w-lg mx-auto bg-white p-8 rounded-2xl border border-coffee-200 text-center">
-        <h2 className="text-2xl font-bold text-emerald-700">Dat don thanh cong!</h2>
+        <h2 className="text-2xl font-bold text-emerald-700">Đặt đơn thành công!</h2>
         <p className="mt-2 text-stone-600">
-          Ma don hang: <strong className="text-coffee-900">{createdOrder.orderCode}</strong>
+          Mã đơn hàng: <strong className="text-coffee-900">{createdOrder.orderCode}</strong>
         </p>
         <p className="mt-1 text-stone-600">
-          Tong thanh toan: <strong>{formatVnd(createdOrder.totalAmount)}</strong>
+          Tổng thanh toán: <strong>{formatVnd(createdOrder.totalAmount)}</strong>
         </p>
         <div className="mt-6 flex justify-center gap-3">
           <button
             onClick={() => navigate('/')}
             className="px-5 py-2.5 rounded-xl bg-coffee-700 text-white font-medium"
           >
-            Ve Menu
+            Về Menu
           </button>
           {user && (
             <button
               onClick={() => navigate('/orders')}
               className="px-5 py-2.5 rounded-xl border border-coffee-300 font-medium"
             >
-              Xem don cua toi
+              Xem đơn của tôi
             </button>
           )}
         </div>
@@ -97,12 +97,12 @@ export default function CheckoutPage() {
   if (items.length === 0) {
     return (
       <div className="text-center py-16 bg-white rounded-2xl border border-coffee-200">
-        <p className="text-stone-500 mb-4">Gio hang cua ban dang trong.</p>
+        <p className="text-stone-500 mb-4">Giỏ hàng của bạn đang trống.</p>
         <button
           onClick={() => navigate('/')}
           className="px-5 py-2.5 rounded-xl bg-coffee-700 text-white font-medium"
         >
-          Kham pha Menu
+          Khám phá Menu
         </button>
       </div>
     )
@@ -111,7 +111,7 @@ export default function CheckoutPage() {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <div className="lg:col-span-2 space-y-4">
-        <h1 className="text-2xl font-bold text-coffee-900">Gio hang</h1>
+        <h1 className="text-2xl font-bold text-coffee-900">Giỏ hàng</h1>
         {items.map((item) => {
           const toppingSum = (item.toppings || []).reduce((s, t) => s + t.price, 0)
           return (
@@ -124,11 +124,11 @@ export default function CheckoutPage() {
                   {item.productName} ({item.sizeName})
                 </h3>
                 <p className="text-xs text-stone-500">
-                  Da {item.iceLevel}% · Duong {item.sugarLevel}%
+                  Đá {item.iceLevel}% · Đường {item.sugarLevel}%
                   {item.toppings?.length > 0 &&
                     ` · Topping: ${item.toppings.map((t) => t.name).join(', ')}`}
                 </p>
-                {item.note && <p className="text-xs text-coffee-700 mt-1">Ghi chu: {item.note}</p>}
+                {item.note && <p className="text-xs text-coffee-700 mt-1">Ghi chú: {item.note}</p>}
               </div>
 
               <div className="flex items-center gap-4">
@@ -166,7 +166,7 @@ export default function CheckoutPage() {
         onSubmit={handleCheckout}
         className="bg-white p-6 rounded-2xl border border-coffee-200 h-fit space-y-4"
       >
-        <h2 className="text-lg font-bold text-coffee-900">Thong tin dat hang</h2>
+        <h2 className="text-lg font-bold text-coffee-900">Thông tin đặt hàng</h2>
         {error && (
           <div className="p-3 rounded-lg bg-red-50 text-red-700 text-sm border border-red-200">
             {error}
@@ -174,31 +174,31 @@ export default function CheckoutPage() {
         )}
 
         <div>
-          <label className="block text-sm font-medium mb-1">Hinh thuc</label>
+          <label className="block text-sm font-medium mb-1">Hình thức</label>
           <select
             value={orderType}
             onChange={(e) => setOrderType(Number(e.target.value))}
             className="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm"
           >
-            <option value={0}>Uong tai ban (Dine-in)</option>
-            <option value={1}>Mang di (Take-away)</option>
-            <option value={2}>Giao hang (Delivery)</option>
+            <option value={0}>Uống tại bàn (Dine-in)</option>
+            <option value={1}>Mang đi (Take-away)</option>
+            <option value={2}>Giao hàng (Delivery)</option>
           </select>
         </div>
 
         {orderType === 0 && (
           <div>
-            <label className="block text-sm font-medium mb-1">Chon ban</label>
+            <label className="block text-sm font-medium mb-1">Chọn bàn</label>
             <select
               required
               value={tableId}
               onChange={(e) => setTableId(e.target.value)}
               className="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm"
             >
-              <option value="">-- Chon ban --</option>
+              <option value="">-- Chọn bàn --</option>
               {tables.map((t) => (
                 <option key={t.id} value={t.id}>
-                  {t.name} ({t.capacity} cho - {t.status})
+                  {t.name} ({t.capacity} chỗ - {t.status})
                 </option>
               ))}
             </select>
@@ -207,7 +207,7 @@ export default function CheckoutPage() {
 
         {orderType === 2 && (
           <div>
-            <label className="block text-sm font-medium mb-1">Dia chi giao hang</label>
+            <label className="block text-sm font-medium mb-1">Địa chỉ giao hàng</label>
             <input
               type="text"
               required
@@ -220,7 +220,7 @@ export default function CheckoutPage() {
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-sm font-medium mb-1">Ten khach</label>
+            <label className="block text-sm font-medium mb-1">Tên khách</label>
             <input
               type="text"
               value={customerName}
@@ -229,7 +229,7 @@ export default function CheckoutPage() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1">SDT</label>
+            <label className="block text-sm font-medium mb-1">SĐT</label>
             <input
               type="text"
               value={customerPhone}
@@ -240,7 +240,7 @@ export default function CheckoutPage() {
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-1">Ma Voucher (VD: CHAOQUAN10)</label>
+          <label className="block text-sm font-medium mb-1">Mã Voucher (VD: CHAOQUAN10)</label>
           <input
             type="text"
             value={voucherCode}
@@ -250,20 +250,20 @@ export default function CheckoutPage() {
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-1">Thanh toan</label>
+          <label className="block text-sm font-medium mb-1">Thanh toán</label>
           <select
             value={paymentMethod}
             onChange={(e) => setPaymentMethod(Number(e.target.value))}
             className="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm"
           >
-            <option value={0}>Tien mat</option>
-            <option value={1}>Chuyen khoan VietQR</option>
+            <option value={0}>Tiền mặt</option>
+            <option value={1}>Chuyển khoản VietQR</option>
             <option value={2}>VNPay</option>
           </select>
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-1">Ghi chu don hang</label>
+          <label className="block text-sm font-medium mb-1">Ghi chú đơn hàng</label>
           <input
             type="text"
             value={note}
@@ -273,7 +273,7 @@ export default function CheckoutPage() {
         </div>
 
         <div className="pt-3 border-t border-stone-200 flex justify-between font-bold text-lg">
-          <span>Tam tinh</span>
+          <span>Tạm tính</span>
           <span className="text-coffee-700">{formatVnd(subTotal)}</span>
         </div>
 
@@ -282,7 +282,7 @@ export default function CheckoutPage() {
           disabled={submitting}
           className="w-full py-3 rounded-xl bg-coffee-700 text-white font-semibold hover:bg-coffee-900 transition disabled:opacity-50"
         >
-          {submitting ? 'Dang tao don...' : 'Xac nhan dat don'}
+          {submitting ? 'Đang tạo đơn...' : 'Xác nhận đặt đơn'}
         </button>
       </form>
     </div>

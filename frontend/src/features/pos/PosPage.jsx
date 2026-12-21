@@ -6,10 +6,10 @@ import { useAuthStore } from '../../stores/authStore'
 import { formatVnd, ORDER_STATUS_META } from '../../utils/format'
 
 const NEXT_STATUS_ACTION = {
-  Pending: { label: 'Xac nhan don', next: 1 },
-  Confirmed: { label: 'Bat dau pha che', next: 2 },
-  Brewing: { label: 'Bao san sang', next: 3 },
-  Ready: { label: 'Hoan tat & Thu tien', next: 4 },
+  Pending: { label: 'Xác nhận đơn', next: 1 },
+  Confirmed: { label: 'Bắt đầu pha chế', next: 2 },
+  Brewing: { label: 'Báo sẵn sàng', next: 3 },
+  Ready: { label: 'Hoàn tất & Thu tiền', next: 4 },
 }
 
 export default function PosPage() {
@@ -58,13 +58,13 @@ export default function PosPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-coffee-900">Man hinh Quay POS &amp; Pha che</h1>
-          <p className="text-sm text-stone-500">Tu dong cap nhat don hang real-time qua SignalR</p>
+          <h1 className="text-2xl font-bold text-coffee-900">Màn hình Quầy POS &amp; Pha chế</h1>
+          <p className="text-sm text-stone-500">Tự động cập nhật đơn hàng real-time qua SignalR</p>
         </div>
       </div>
 
       {isLoading ? (
-        <div className="text-center py-12 text-stone-500">Dang tai danh sach don...</div>
+        <div className="text-center py-12 text-stone-500">Đang tải danh sách đơn...</div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {orders.map((order) => {
@@ -89,7 +89,7 @@ export default function PosPage() {
 
                   <div className="text-xs text-stone-500 mb-3">
                     {order.orderType} {order.tableName ? `· ${order.tableName}` : ''} ·{' '}
-                    {order.customerName || 'Khach vang lai'}
+                    {order.customerName || 'Khách vãng lai'}
                   </div>
 
                   <div className="space-y-2 border-t border-b border-stone-100 py-3">
@@ -99,7 +99,7 @@ export default function PosPage() {
                           {item.quantity}x {item.productName} ({item.sizeName})
                         </div>
                         <div className="text-xs text-stone-500">
-                          Da {item.iceLevel}% · Duong {item.sugarLevel}%
+                          Đá {item.iceLevel}% · Đường {item.sugarLevel}%
                           {item.toppings?.length > 0 &&
                             ` · ${item.toppings.map((t) => t.toppingName).join(', ')}`}
                         </div>
@@ -110,7 +110,7 @@ export default function PosPage() {
 
                 <div className="mt-4">
                   <div className="flex justify-between font-bold text-sm mb-3">
-                    <span>Tong tien</span>
+                    <span>Tổng tiền</span>
                     <span className="text-coffee-700">{formatVnd(order.totalAmount)}</span>
                   </div>
 
@@ -131,7 +131,7 @@ export default function PosPage() {
                         onClick={() => statusMutation.mutate({ id: order.id, status: 5 })}
                         className="px-3 py-2 rounded-xl border border-red-200 text-red-600 text-sm hover:bg-red-50"
                       >
-                        Huy
+                        Hủy
                       </button>
                     )}
                   </div>
