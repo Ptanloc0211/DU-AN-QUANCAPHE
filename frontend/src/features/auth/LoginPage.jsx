@@ -140,36 +140,36 @@ export default function LoginPage() {
   return (
     <div className="max-w-4xl mx-auto mt-4 sm:mt-8 animate-fade-slide">
       <div className="bg-white rounded-3xl shadow-lg shadow-coffee-900/5 border border-coffee-200/80 overflow-hidden grid md:grid-cols-12">
-        {/* Cột giới thiệu bên trái */}
-        <div className="md:col-span-5 bg-gradient-to-br from-coffee-900 via-coffee-700 to-coffee-500 text-white p-8 flex flex-col justify-between relative overflow-hidden">
+        {/* Cột giới thiệu bên trái kiểu Login.aspx của POS365 */}
+        <div className="md:col-span-5 p365-hero-bg text-white p-8 flex flex-col justify-between relative overflow-hidden">
           <div className="absolute -right-12 -bottom-12 w-48 h-48 rounded-full bg-white/10 blur-2xl pointer-events-none" />
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/15 backdrop-blur text-xs font-semibold tracking-wide">
-              <Sparkles className="w-3.5 h-3.5 text-amber-200" /> ROAST &amp; BREW MEMBER
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/15 backdrop-blur text-xs font-extrabold tracking-wide">
+              <Sparkles className="w-3.5 h-3.5 text-sky-200" /> POS365 · COFFEE
             </div>
             <h2 className="mt-6 text-2xl sm:text-3xl font-bold leading-snug">
-              Trải nghiệm cà phê đậm vị mỗi ngày
+              Hệ thống quản lý bán hàng quán cà phê
             </h2>
-            <p className="mt-3 text-sm text-coffee-100/90 leading-relaxed">
-              Đặt món nhanh tại bàn, tích điểm đổi ưu đãi thành viên và theo dõi tiến độ pha chế theo thời gian thực.
+            <p className="mt-3 text-sm text-white/85 leading-relaxed">
+              Đồng bộ đặt món tại bàn, thu ngân POS, màn hình pha chế real-time và quản lý tài khoản theo thời gian thực.
             </p>
-            <ul className="mt-6 space-y-2.5 text-sm text-coffee-50">
+            <ul className="mt-6 space-y-2.5 text-sm text-white/95">
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-amber-300 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-sky-200 shrink-0" />
                 Tích điểm Loyalty tự động mỗi đơn hàng
               </li>
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-amber-300 shrink-0" />
-                Theo dõi đơn &amp; pha chế real-time
+                <CheckCircle2 className="w-4 h-4 text-sky-200 shrink-0" />
+                Theo dõi trạng thái pha chế real-time
               </li>
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-amber-300 shrink-0" />
-                Phân quyền rõ ràng: Khách, POS &amp; Quản trị
+                <CheckCircle2 className="w-4 h-4 text-sky-200 shrink-0" />
+                Phân quyền rõ ràng: Khách, Nhân viên POS &amp; Admin
               </li>
             </ul>
           </div>
-          <div className="mt-8 pt-4 border-t border-white/15 flex items-center gap-2 text-xs text-coffee-100/80">
-            <Coffee className="w-4 h-4" /> Roast &amp; Brew Specialty Coffee
+          <div className="mt-8 pt-4 border-t border-white/15 flex items-center gap-2 text-xs text-white/80">
+            <Coffee className="w-4 h-4" /> POS365 Coffee Management System
           </div>
         </div>
 
@@ -287,7 +287,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-2.5 rounded-xl bg-gradient-to-r from-coffee-700 to-coffee-900 text-white font-semibold hover:opacity-95 shadow-sm transition disabled:opacity-50"
+              className="w-full py-2.5 rounded-xl bg-[#0d6efd] hover:bg-[#0a58ca] text-white font-bold shadow-sm transition disabled:opacity-50"
             >
               {loading ? 'Đang xử lý...' : isRegister ? 'Đăng ký ngay' : 'Đăng nhập'}
             </button>

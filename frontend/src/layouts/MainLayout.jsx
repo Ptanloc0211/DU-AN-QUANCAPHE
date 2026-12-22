@@ -37,11 +37,19 @@ export default function MainLayout() {
   const isStaffOrAdmin = user?.role === 'Staff' || user?.role === 'Admin'
   const isAdmin = user?.role === 'Admin'
 
-  const navLinkClass = (path) =>
-    `flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium transition-all ${
+  // Thanh tab trắng phía dưới giống hệt p365-nav
+  const desktopNavClass = (path) =>
+    `inline-flex items-center gap-1.5 px-4 py-3 text-sm font-semibold border-b-2 transition whitespace-nowrap ${
       location.pathname === path
-        ? 'bg-coffee-700 text-white shadow-sm'
-        : 'text-stone-700 hover:bg-coffee-100/80 hover:text-coffee-900'
+        ? 'border-[#0d6efd] text-[#0d6efd]'
+        : 'border-transparent text-slate-600 hover:text-[#0d6efd] hover:bg-slate-50'
+    }`
+
+  const mobileNavClass = (path) =>
+    `flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${
+      location.pathname === path
+        ? 'bg-[#e7f1ff] text-[#0d6efd]'
+        : 'text-slate-700 hover:bg-slate-100'
     }`
 
   const closeMenu = () => setMenuOpen(false)
@@ -59,47 +67,41 @@ export default function MainLayout() {
     }
   }
 
-  const navLinks = (
+  const renderLinks = (cls) => (
     <>
-      <Link to="/" onClick={closeMenu} className={navLinkClass('/')}>
-        <span>Menu</span>
+      <Link to="/" onClick={closeMenu} className={cls('/')}>
+        <span>Thực đơn</span>
       </Link>
-      <Link to="/checkout" onClick={closeMenu} className={navLinkClass('/checkout')}>
+      <Link to="/checkout" onClick={closeMenu} className={cls('/checkout')}>
         <ShoppingBag className="w-4 h-4" />
         <span>Giỏ hàng</span>
         {cartCount > 0 && (
-          <span
-            className={`ml-0.5 text-xs font-bold px-1.5 py-0.5 rounded-full ${
-              location.pathname === '/checkout'
-                ? 'bg-white text-coffee-700'
-                : 'bg-coffee-500 text-white'
-            }`}
-          >
+          <span className="ml-0.5 text-xs font-bold px-1.5 py-0.5 rounded-full bg-[#0d6efd] text-white">
             {cartCount}
           </span>
         )}
       </Link>
       {user && (
-        <Link to="/orders" onClick={closeMenu} className={navLinkClass('/orders')}>
+        <Link to="/orders" onClick={closeMenu} className={cls('/orders')}>
           <ReceiptText className="w-4 h-4" />
-          <span>Đơn của tôi</span>
+          <span>Đơn hàng của tôi</span>
         </Link>
       )}
       {isStaffOrAdmin && (
-        <Link to="/pos" onClick={closeMenu} className={navLinkClass('/pos')}>
+        <Link to="/pos" onClick={closeMenu} className={cls('/pos')}>
           <Monitor className="w-4 h-4" />
-          <span>Quầy POS</span>
+          <span>Thu ngân POS</span>
         </Link>
       )}
       {isAdmin && (
         <>
-          <Link to="/admin" onClick={closeMenu} className={navLinkClass('/admin')}>
+          <Link to="/admin" onClick={closeMenu} className={cls('/admin')}>
             <LayoutDashboard className="w-4 h-4" />
             <span>Quản trị</span>
           </Link>
-          <Link to="/admin/users" onClick={closeMenu} className={navLinkClass('/admin/users')}>
+          <Link to="/admin/users" onClick={closeMenu} className={cls('/admin/users')}>
             <Users className="w-4 h-4" />
-            <span>Người dùng</span>
+            <span>Tài khoản</span>
           </Link>
         </>
       )}
@@ -107,93 +109,106 @@ export default function MainLayout() {
   )
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-coffee-200/80 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
-          <Link to="/" className="flex items-center gap-2.5 group">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-coffee-700 to-coffee-900 text-coffee-50 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
-              <Coffee className="w-5 h-5" />
-            </div>
-            <div className="leading-tight">
-              <span className="block text-coffee-900 font-bold text-base tracking-tight">
-                Roast &amp; Brew
-              </span>
-              <span className="hidden sm:block text-[11px] text-coffee-500 font-medium">
-                Specialty Coffee
-              </span>
-            </div>
-          </Link>
-
-          <nav className="hidden md:flex items-center gap-1.5">{navLinks}</nav>
-
-          <div className="flex items-center gap-2.5">
-            {user ? (
-              <div className="flex items-center gap-2">
-                <Link
-                  to="/profile"
-                  className={`hidden sm:flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full border transition ${
-                    location.pathname === '/profile'
-                      ? 'border-coffee-500 bg-coffee-100/70'
-                      : 'border-coffee-200 bg-coffee-50/70 hover:border-coffee-500'
-                  }`}
-                  title="Hồ sơ cá nhân"
-                >
-                  <span className="w-7 h-7 rounded-full bg-coffee-700 text-white text-xs font-bold flex items-center justify-center">
-                    {getInitials(user.fullName)}
-                  </span>
-                  <span className="text-sm font-medium text-stone-800 max-w-[130px] truncate">
-                    {user.fullName}
-                  </span>
-                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white text-coffee-700 border border-coffee-200">
-                    {user.role}
-                  </span>
-                </Link>
-                <button
-                  onClick={handleLogout}
-                  title="Đăng xuất"
-                  className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium text-stone-600 hover:text-red-600 hover:bg-red-50 transition"
-                >
-                  <LogOut className="w-4 h-4" />
-                  <span>Đăng xuất</span>
-                </button>
+    <div className="min-h-screen flex flex-col bg-[#f0f4f8]">
+      {/* Top Header xanh dương giống POS365 */}
+      <div className="sticky top-0 z-30 shadow-sm">
+        <header className="p365-header-bg text-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <Link to="/" className="flex items-center gap-3 group">
+              <div className="w-10 h-10 rounded-xl bg-white/20 border border-white/30 flex items-center justify-center shadow-sm group-hover:bg-white/25 transition">
+                <Coffee className="w-5 h-5 text-white" />
               </div>
-            ) : (
-              <Link
-                to="/login"
-                className="hidden md:inline-flex items-center px-4 py-2 rounded-xl bg-coffee-700 text-white text-sm font-semibold hover:bg-coffee-900 shadow-sm transition"
-              >
-                Đăng nhập
-              </Link>
-            )}
+              <div className="leading-tight">
+                <span className="block font-extrabold text-base sm:text-lg tracking-wide">
+                  POS365 · COFFEE SHOP
+                </span>
+                <span className="hidden sm:block text-xs text-white/85">
+                  Hệ thống bán hàng &amp; quản lý quán cà phê
+                </span>
+              </div>
+            </Link>
 
-            <button
-              type="button"
-              className="md:hidden p-2 rounded-xl text-stone-700 hover:bg-coffee-100 transition"
-              onClick={() => setMenuOpen((v) => !v)}
-              aria-label={menuOpen ? 'Đóng menu' : 'Mở menu'}
-              aria-expanded={menuOpen}
-            >
-              {menuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
-          </div>
-        </div>
+            {/* Nút thao tác nhanh góc phải kiểu POS365 */}
+            <div className="flex items-center gap-2.5">
+              {isStaffOrAdmin && (
+                <Link
+                  to="/pos"
+                  className="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white text-[#0a58ca] text-xs font-bold shadow-sm hover:bg-blue-50 transition"
+                >
+                  <Monitor className="w-4 h-4" /> Thu ngân POS
+                </Link>
+              )}
 
-        {menuOpen && (
-          <div className="md:hidden animate-fade-slide border-t border-coffee-100 bg-white px-4 py-3 flex flex-col gap-1 shadow-lg">
-            {navLinks}
-            <div className="mt-2 pt-2 border-t border-stone-100 flex flex-col gap-1">
               {user ? (
-                <>
-                  <Link to="/profile" onClick={closeMenu} className={navLinkClass('/profile')}>
-                    <User className="w-4 h-4" />
-                    <span className="truncate">Hồ sơ: {user.fullName}</span>
-                    <span className="ml-auto text-xs px-2 py-0.5 rounded-full bg-coffee-100 text-coffee-700">
+                <div className="flex items-center gap-2">
+                  <Link
+                    to="/profile"
+                    className="hidden sm:inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-lg bg-white/15 hover:bg-white/25 border border-white/25 transition"
+                    title="Hồ sơ cá nhân"
+                  >
+                    <span className="w-7 h-7 rounded-md bg-white text-[#0a58ca] text-xs font-extrabold flex items-center justify-center">
+                      {getInitials(user.fullName)}
+                    </span>
+                    <span className="text-sm font-semibold text-white max-w-[130px] truncate">
+                      {user.fullName}
+                    </span>
+                    <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-white/20 text-white">
                       {user.role}
                     </span>
                   </Link>
                   <button
                     onClick={handleLogout}
-                    className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium text-red-600 hover:bg-red-50"
+                    className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-sm transition"
+                  >
+                    <LogOut className="w-4 h-4" /> Đăng xuất
+                  </button>
+                </div>
+              ) : (
+                <Link
+                  to="/login"
+                  className="hidden md:inline-flex items-center px-4 py-2 rounded-lg bg-white text-[#0a58ca] text-sm font-bold hover:bg-blue-50 shadow-sm transition"
+                >
+                  Đăng nhập
+                </Link>
+              )}
+
+              <button
+                type="button"
+                className="md:hidden p-2 rounded-lg bg-white/15 hover:bg-white/25 text-white transition"
+                onClick={() => setMenuOpen((v) => !v)}
+                aria-label={menuOpen ? 'Đóng menu' : 'Mở menu'}
+                aria-expanded={menuOpen}
+              >
+                {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              </button>
+            </div>
+          </div>
+        </header>
+
+        {/* Thanh điều hướng trắng bên dưới giống p365-nav */}
+        <nav className="hidden md:block bg-white border-b border-[#dce4ee]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-1 overflow-x-auto">
+            {renderLinks(desktopNavClass)}
+          </div>
+        </nav>
+
+        {/* Menu mobile */}
+        {menuOpen && (
+          <div className="md:hidden animate-fade-slide bg-white border-b border-[#dce4ee] px-4 py-3 flex flex-col gap-1 shadow-lg">
+            {renderLinks(mobileNavClass)}
+            <div className="mt-2 pt-2 border-t border-slate-100 flex flex-col gap-1">
+              {user ? (
+                <>
+                  <Link to="/profile" onClick={closeMenu} className={mobileNavClass('/profile')}>
+                    <User className="w-4 h-4" />
+                    <span className="truncate">Hồ sơ: {user.fullName}</span>
+                    <span className="ml-auto text-xs px-2 py-0.5 rounded-full bg-[#e7f1ff] text-[#0d6efd]">
+                      {user.role}
+                    </span>
+                  </Link>
+                  <button
+                    onClick={handleLogout}
+                    className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-red-600 hover:bg-red-50"
                   >
                     <LogOut className="w-4 h-4" />
                     <span>Đăng xuất</span>
@@ -203,7 +218,7 @@ export default function MainLayout() {
                 <Link
                   to="/login"
                   onClick={closeMenu}
-                  className="px-3.5 py-2.5 rounded-xl bg-coffee-700 text-white text-sm font-semibold text-center"
+                  className="px-3.5 py-2.5 rounded-xl bg-[#0d6efd] text-white text-sm font-bold text-center"
                 >
                   Đăng nhập
                 </Link>
@@ -211,45 +226,45 @@ export default function MainLayout() {
             </div>
           </div>
         )}
-      </header>
+      </div>
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
         <Outlet />
       </main>
 
-      <footer className="bg-gradient-to-b from-coffee-900 to-[#2b1508] text-coffee-100 mt-12">
-        <div className="max-w-7xl mx-auto px-4 py-10 grid gap-8 sm:grid-cols-3 text-sm">
+      <footer className="bg-white border-t border-[#dce4ee] text-slate-600 mt-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 grid gap-6 sm:grid-cols-3 text-sm">
           <div>
-            <div className="flex items-center gap-2 font-bold text-white text-base mb-2.5">
-              <Coffee className="w-5 h-5 text-coffee-200" /> Roast &amp; Brew
+            <div className="flex items-center gap-2 font-extrabold text-[#084298] text-base mb-2">
+              <Coffee className="w-5 h-5 text-[#0d6efd]" /> POS365 · COFFEE SHOP
             </div>
-            <p className="text-coffee-200/90 leading-relaxed">
-              Hạt cà phê rang mộc tuyển chọn, pha chế tươi theo yêu cầu với hệ thống đặt món nhanh tại bàn &amp; mang đi.
+            <p className="text-slate-500 leading-relaxed">
+              Giải pháp gọi món tại bàn, thu ngân POS, pha chế real-time và quản trị quán cà phê hiện đại.
             </p>
           </div>
           <div>
-            <p className="font-semibold text-white mb-2.5">Liên hệ</p>
-            <p className="flex items-center gap-2 text-coffee-200/90">
-              <MapPin className="w-4 h-4 shrink-0 text-coffee-200" /> 123 Đường Cà Phê, TP. Đồng Tháp
+            <p className="font-bold text-slate-800 mb-2">Liên hệ</p>
+            <p className="flex items-center gap-2 text-slate-500">
+              <MapPin className="w-4 h-4 shrink-0 text-[#0d6efd]" /> 123 Đường Cà Phê, TP. Đồng Tháp
             </p>
-            <p className="flex items-center gap-2 text-coffee-200/90 mt-2">
-              <Phone className="w-4 h-4 shrink-0 text-coffee-200" /> 0900 000 000
+            <p className="flex items-center gap-2 text-slate-500 mt-1.5">
+              <Phone className="w-4 h-4 shrink-0 text-[#0d6efd]" /> 0900 000 000
             </p>
           </div>
           <div>
-            <p className="font-semibold text-white mb-2.5">Giờ mở cửa</p>
-            <p className="flex items-center gap-2 text-coffee-200/90">
-              <Clock className="w-4 h-4 shrink-0 text-coffee-200" /> Thứ 2 – Chủ nhật: 07:00 – 22:00
+            <p className="font-bold text-slate-800 mb-2">Giờ hoạt động</p>
+            <p className="flex items-center gap-2 text-slate-500">
+              <Clock className="w-4 h-4 shrink-0 text-[#0d6efd]" /> Thứ 2 – Chủ nhật: 07:00 – 22:00
             </p>
-            <div className="mt-3 flex flex-wrap gap-3 text-xs text-coffee-200">
-              <Link to="/" className="hover:text-white transition">Thực đơn</Link>
-              <Link to="/checkout" className="hover:text-white transition">Giỏ hàng</Link>
-              {user && <Link to="/profile" className="hover:text-white transition">Hồ sơ</Link>}
+            <div className="mt-3 flex flex-wrap gap-3 text-xs font-semibold text-[#0d6efd]">
+              <Link to="/" className="hover:underline">Thực đơn</Link>
+              <Link to="/checkout" className="hover:underline">Giỏ hàng</Link>
+              {user && <Link to="/profile" className="hover:underline">Hồ sơ</Link>}
             </div>
           </div>
         </div>
-        <div className="border-t border-white/10 py-3.5 text-center text-xs text-coffee-200/75">
-          &copy; {new Date().getFullYear()} Roast &amp; Brew Coffee Shop. All rights reserved.
+        <div className="border-t border-slate-100 py-3 text-center text-xs text-slate-400">
+          &copy; {new Date().getFullYear()} POS365 Coffee Shop Management System.
         </div>
       </footer>
     </div>

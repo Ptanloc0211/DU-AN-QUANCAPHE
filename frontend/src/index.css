@@ -4,8 +4,19 @@
 
 @layer base {
   body {
-    @apply bg-coffee-50/70 text-stone-800 antialiased selection:bg-coffee-200 selection:text-coffee-900;
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    background-color: #f0f4f8;
+    color: #1e293b;
+    @apply antialiased selection:bg-blue-100 selection:text-blue-900;
   }
+}
+
+.p365-header-bg {
+  background: linear-gradient(135deg, #0b5ed7 0%, #0d6efd 55%, #1d8cf8 100%);
+}
+
+.p365-hero-bg {
+  background: linear-gradient(155deg, #084298 0%, #0d6efd 65%, #3b82f6 100%);
 }
 
 @keyframes fadeSlideIn {
@@ -20,5 +31,5 @@
 }
 
 .animate-fade-slide {
-  animation: fadeSlideIn 0.25s ease-out both;
+  animation: fadeSlideIn 0.22s ease-out both;
 }

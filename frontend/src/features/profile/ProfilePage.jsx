@@ -18,10 +18,10 @@ import { validateFullName, validatePassword, validatePhone } from '../../utils/v
 const ROLE_LABEL = { Customer: 'Khách hàng', Staff: 'Nhân viên', Admin: 'Quản trị viên' }
 
 const getTier = (points = 0) => {
-  if (points >= 500) return { name: 'VIP Gold', next: null, min: 500, accent: 'from-amber-500 to-yellow-600' }
-  if (points >= 200) return { name: 'Thành viên Vàng', next: 500, min: 200, accent: 'from-amber-600 to-coffee-700' }
-  if (points >= 50) return { name: 'Thành viên Bạc', next: 200, min: 50, accent: 'from-stone-600 to-stone-800' }
-  return { name: 'Thành viên Mới', next: 50, min: 0, accent: 'from-coffee-700 to-coffee-900' }
+  if (points >= 500) return { name: 'VIP Gold', next: null, min: 500, accent: 'from-amber-500 to-amber-600' }
+  if (points >= 200) return { name: 'Thành viên Vàng', next: 500, min: 200, accent: 'from-blue-600 to-indigo-700' }
+  if (points >= 50) return { name: 'Thành viên Bạc', next: 200, min: 50, accent: 'from-sky-600 to-blue-700' }
+  return { name: 'Thành viên Mới', next: 50, min: 0, accent: 'from-[#084298] via-[#0d6efd] to-[#1d8cf8]' }
 }
 
 const getInitials = (name) => {
