@@ -10,6 +10,8 @@ public interface IUserRepository
     Task<User?> GetByEmailAsync(string email, CancellationToken ct = default);
     Task<User?> GetByRefreshTokenAsync(string refreshToken, CancellationToken ct = default);
     Task AddAsync(User user, CancellationToken ct = default);
+    Task<List<User>> GetUsersAsync(UserRole? role, string? search, CancellationToken ct = default);
+    Task<int> CountActiveAdminsAsync(CancellationToken ct = default);
 }
 
 public interface IMenuRepository

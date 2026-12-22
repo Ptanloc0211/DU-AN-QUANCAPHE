@@ -1,36 +1,101 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { Coffee } from 'lucide-react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Coffee, Eye, EyeOff } from 'lucide-react'
+import toast from 'react-hot-toast'
 import { authApi } from '../../api/coffeeApi'
+import { REDIRECT_KEY } from '../../api/axiosClient'
 import { useAuthStore } from '../../stores/authStore'
+import {
+  validateEmail,
+  validateFullName,
+  validatePassword,
+  validatePhone,
+} from '../../utils/validators'
+
+const inputClass = (hasError) =>
+  `w-full px-3 py-2 rounded-lg border focus:outline-none focus:ring-2 ${
+    hasError
+      ? 'border-red-400 focus:ring-red-300'
+      : 'border-stone-300 focus:ring-coffee-500'
+  }`
+
+function Field({ label, error, children }) {
+  return (
+    <div>
+      <label className="block text-sm font-medium mb-1">{label}</label>
+      {children}
+      {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
+    </div>
+  )
+}
 
 export default function LoginPage() {
   const [isRegister, setIsRegister] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
   const [form, setForm] = useState({
     fullName: '',
     email: '',
     phoneNumber: '',
     password: '',
   })
-  const [error, setError] = useState('')
+  const [errors, setErrors] = useState({})
   const [loading, setLoading] = useState(false)
   const setAuth = useAuthStore((s) => s.setAuth)
   const navigate = useNavigate()
+  const location = useLocation()
+
+  const setField = (name, value) => {
+    setForm((prev) => ({ ...prev, [name]: value }))
+    if (errors[name]) setErrors((prev) => ({ ...prev, [name]: '' }))
+  }
+
+  const validate = () => {
+    const next = {
+      email: validateEmail(form.email),
+      password: validatePassword(form.password),
+    }
+    if (isRegister) {
+      next.fullName = validateFullName(form.fullName)
+      next.phoneNumber = validatePhone(form.phoneNumber)
+    }
+    setErrors(next)
+    return Object.values(next).every((m) => !m)
+  }
+
+  // Trang người dùng đang muốn vào trước khi bị đẩy về /login.
+  const getRedirectPath = (role) => {
+    const fromState = location.state?.from
+    const fromStateUrl = fromState ? fromState.pathname + (fromState.search || '') : null
+    const saved = sessionStorage.getItem(REDIRECT_KEY)
+    sessionStorage.removeItem(REDIRECT_KEY)
+
+    const target = fromStateUrl || saved
+    if (target && target !== '/login') return target
+
+    if (role === 'Staff') return '/pos'
+    if (role === 'Admin') return '/admin'
+    return '/'
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    setError('')
+    if (!validate()) return
+
     setLoading(true)
     try {
       const res = isRegister
-        ? await authApi.register(form)
-        : await authApi.login({ email: form.email, password: form.password })
+        ? await authApi.register({
+            ...form,
+            fullName: form.fullName.trim(),
+            email: form.email.trim(),
+            phoneNumber: form.phoneNumber.trim(),
+          })
+        : await authApi.login({ email: form.email.trim(), password: form.password })
       setAuth(res.data)
-      if (res.data.user.role === 'Staff') navigate('/pos')
-      else if (res.data.user.role === 'Admin') navigate('/admin')
-      else navigate('/')
+      toast.success(`Xin chào ${res.data.user.fullName}!`)
+      navigate(getRedirectPath(res.data.user.role), { replace: true })
     } catch (err) {
-      setError(err.message)
+      toast.error(err.message)
     } finally {
       setLoading(false)
     }
@@ -38,73 +103,72 @@ export default function LoginPage() {
 
   const fillDemo = (email, password) => {
     setIsRegister(false)
+    setErrors({})
     setForm((prev) => ({ ...prev, email, password }))
   }
 
   return (
-    <div className="max-w-md mx-auto mt-10 bg-white p-8 rounded-2xl shadow-sm border border-coffee-200">
+    <div className="max-w-md mx-auto mt-6 sm:mt-10 bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-coffee-200">
       <div className="flex flex-col items-center mb-6">
         <div className="w-12 h-12 rounded-full bg-coffee-100 flex items-center justify-center mb-3">
           <Coffee className="w-6 h-6 text-coffee-700" />
         </div>
-        <h1 className="text-2xl font-bold text-coffee-900">
+        <h1 className="text-2xl font-bold text-coffee-900 text-center">
           {isRegister ? 'Tạo tài khoản mới' : 'Đăng nhập Roast & Brew'}
         </h1>
       </div>
 
-      {error && (
-        <div className="mb-4 p-3 rounded-lg bg-red-50 text-red-700 text-sm border border-red-200">
-          {error}
-        </div>
-      )}
-
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
         {isRegister && (
           <>
-            <div>
-              <label className="block text-sm font-medium mb-1">Họ và tên</label>
+            <Field label="Họ và tên" error={errors.fullName}>
               <input
                 type="text"
-                required
                 value={form.fullName}
-                onChange={(e) => setForm({ ...form, fullName: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg border border-stone-300 focus:outline-none focus:ring-2 focus:ring-coffee-500"
+                onChange={(e) => setField('fullName', e.target.value)}
+                className={inputClass(errors.fullName)}
               />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-1">Số điện thoại</label>
+            </Field>
+            <Field label="Số điện thoại" error={errors.phoneNumber}>
               <input
-                type="text"
-                required
+                type="tel"
+                inputMode="tel"
+                placeholder="0901234567"
                 value={form.phoneNumber}
-                onChange={(e) => setForm({ ...form, phoneNumber: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg border border-stone-300 focus:outline-none focus:ring-2 focus:ring-coffee-500"
+                onChange={(e) => setField('phoneNumber', e.target.value)}
+                className={inputClass(errors.phoneNumber)}
               />
-            </div>
+            </Field>
           </>
         )}
 
-        <div>
-          <label className="block text-sm font-medium mb-1">Email</label>
+        <Field label="Email" error={errors.email}>
           <input
             type="email"
-            required
             value={form.email}
-            onChange={(e) => setForm({ ...form, email: e.target.value })}
-            className="w-full px-3 py-2 rounded-lg border border-stone-300 focus:outline-none focus:ring-2 focus:ring-coffee-500"
+            onChange={(e) => setField('email', e.target.value)}
+            className={inputClass(errors.email)}
           />
-        </div>
+        </Field>
 
-        <div>
-          <label className="block text-sm font-medium mb-1">Mật khẩu</label>
-          <input
-            type="password"
-            required
-            value={form.password}
-            onChange={(e) => setForm({ ...form, password: e.target.value })}
-            className="w-full px-3 py-2 rounded-lg border border-stone-300 focus:outline-none focus:ring-2 focus:ring-coffee-500"
-          />
-        </div>
+        <Field label="Mật khẩu" error={errors.password}>
+          <div className="relative">
+            <input
+              type={showPassword ? 'text' : 'password'}
+              value={form.password}
+              onChange={(e) => setField('password', e.target.value)}
+              className={`${inputClass(errors.password)} pr-10`}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+              className="absolute inset-y-0 right-0 px-3 text-stone-500 hover:text-coffee-700"
+            >
+              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            </button>
+          </div>
+        </Field>
 
         <button
           type="submit"
@@ -118,7 +182,10 @@ export default function LoginPage() {
       <div className="mt-4 text-center text-sm">
         <button
           type="button"
-          onClick={() => setIsRegister(!isRegister)}
+          onClick={() => {
+            setIsRegister(!isRegister)
+            setErrors({})
+          }}
           className="text-coffee-700 hover:underline font-medium"
         >
           {isRegister ? 'Đã có tài khoản? Đăng nhập' : 'Chưa có tài khoản? Đăng ký ngay'}
@@ -151,6 +218,10 @@ export default function LoginPage() {
           </button>
         </div>
       </div>
+
+      <p className="mt-4 text-center text-xs text-stone-400">
+        <Link to="/" className="hover:underline">← Quay lại thực đơn</Link>
+      </p>
     </div>
   )
 }

@@ -14,9 +14,10 @@ public class AuthService(
 {
     public async Task<AuthResponse> RegisterAsync(RegisterRequest request, CancellationToken ct = default)
     {
-        var email = request.Email.Trim().ToLowerInvariant();
-        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(request.Password))
-            throw new AppException("Email and password are required.");
+        var fullName = InputRules.RequireFullName(request.FullName);
+        var email = InputRules.RequireEmail(request.Email);
+        var phone = InputRules.RequirePhone(request.PhoneNumber);
+        var password = InputRules.RequirePassword(request.Password);
 
         var existing = await userRepository.GetByEmailAsync(email, ct);
         if (existing is not null)
@@ -24,10 +25,10 @@ public class AuthService(
 
         var user = new User
         {
-            FullName = request.FullName.Trim(),
+            FullName = fullName,
             Email = email,
-            PhoneNumber = request.PhoneNumber.Trim(),
-            PasswordHash = passwordHasher.Hash(request.Password),
+            PhoneNumber = phone,
+            PasswordHash = passwordHasher.Hash(password),
             Role = UserRole.Customer
         };
 
@@ -83,6 +84,56 @@ public class AuthService(
         return MapUser(user);
     }
 
+    // PUT /api/auth/profile
+    public async Task<UserProfileDto> UpdateProfileAsync(Guid userId, UpdateProfileRequest request, CancellationToken ct = default)
+    {
+        var user = await userRepository.GetByIdAsync(userId, ct)
+            ?? throw new AppException("User not found.", 404);
+
+        user.FullName = InputRules.RequireFullName(request.FullName);
+        user.PhoneNumber = InputRules.RequirePhone(request.PhoneNumber);
+        user.UpdatedAt = DateTime.UtcNow;
+
+        await unitOfWork.SaveChangesAsync(ct);
+        return MapUser(user);
+    }
+
+    // POST /api/auth/change-password
+    public async Task ChangePasswordAsync(Guid userId, ChangePasswordRequest request, CancellationToken ct = default)
+    {
+        var user = await userRepository.GetByIdAsync(userId, ct)
+            ?? throw new AppException("User not found.", 404);
+
+        if (string.IsNullOrEmpty(request.CurrentPassword) ||
+            !passwordHasher.Verify(request.CurrentPassword, user.PasswordHash))
+            throw new AppException("Mật khẩu hiện tại không đúng.", 400);
+
+        var newPassword = InputRules.RequirePassword(request.NewPassword, "Mật khẩu mới");
+        if (newPassword == request.CurrentPassword)
+            throw new AppException("Mật khẩu mới phải khác mật khẩu hiện tại.");
+
+        user.PasswordHash = passwordHasher.Hash(newPassword);
+        // Đổi mật khẩu => thu hồi refresh token cũ, buộc các thiết bị khác đăng nhập lại.
+        user.RefreshToken = null;
+        user.RefreshTokenExpiryTime = null;
+        user.UpdatedAt = DateTime.UtcNow;
+
+        await unitOfWork.SaveChangesAsync(ct);
+    }
+
+    // POST /api/auth/logout
+    public async Task LogoutAsync(Guid userId, CancellationToken ct = default)
+    {
+        var user = await userRepository.GetByIdAsync(userId, ct);
+        if (user is null) return;
+
+        user.RefreshToken = null;
+        user.RefreshTokenExpiryTime = null;
+        user.UpdatedAt = DateTime.UtcNow;
+
+        await unitOfWork.SaveChangesAsync(ct);
+    }
+
     private AuthResponse BuildAuthResponse(User user, string refreshToken)
     {
         var (accessToken, expiresAt) = jwtTokenService.GenerateAccessToken(user);
@@ -95,6 +146,7 @@ public class AuthService(
         user.Email,
         user.PhoneNumber,
         user.Role.ToString(),
-        user.LoyaltyPoints
+        user.LoyaltyPoints,
+        user.IsActive
     );
 }

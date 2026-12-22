@@ -4,6 +4,16 @@ export const authApi = {
   login: (payload) => axiosClient.post('/auth/login', payload),
   register: (payload) => axiosClient.post('/auth/register', payload),
   me: () => axiosClient.get('/auth/me'),
+  logout: () => axiosClient.post('/auth/logout'),
+  updateProfile: (payload) => axiosClient.put('/auth/profile', payload),
+  changePassword: (payload) => axiosClient.post('/auth/change-password', payload),
+}
+
+// Admin: quản lý người dùng / nhân viên
+export const usersApi = {
+  getUsers: (params) => axiosClient.get('/users', { params }),
+  createStaff: (payload) => axiosClient.post('/users/staff', payload),
+  toggleActive: (id) => axiosClient.patch(`/users/${id}/toggle-active`),
 }
 
 export const menuApi = {

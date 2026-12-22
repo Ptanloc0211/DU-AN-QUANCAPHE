@@ -13,6 +13,8 @@ export const useAuthStore = create(
           refreshToken: authData.refreshToken,
           user: authData.user,
         }),
+      // Cập nhật thông tin user (sau khi sửa hồ sơ) mà không đụng tới token.
+      updateUser: (user) => set((state) => ({ user: { ...state.user, ...user } })),
       logout: () =>
         set({
           accessToken: null,

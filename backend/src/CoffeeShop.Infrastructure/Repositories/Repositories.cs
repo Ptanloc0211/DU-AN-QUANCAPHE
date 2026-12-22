@@ -21,6 +21,28 @@ public class UserRepository(AppDbContext db) : IUserRepository
 
     public Task AddAsync(User user, CancellationToken ct = default)
         => db.Users.AddAsync(user, ct).AsTask();
+
+    public Task<List<User>> GetUsersAsync(UserRole? role, string? search, CancellationToken ct = default)
+    {
+        var query = db.Users.AsQueryable();
+
+        if (role is not null)
+            query = query.Where(u => u.Role == role);
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var keyword = search.Trim().ToLower();
+            query = query.Where(u =>
+                u.FullName.ToLower().Contains(keyword) ||
+                u.Email.ToLower().Contains(keyword) ||
+                u.PhoneNumber.Contains(keyword));
+        }
+
+        return query.OrderBy(u => u.Role).ThenBy(u => u.FullName).ToListAsync(ct);
+    }
+
+    public Task<int> CountActiveAdminsAsync(CancellationToken ct = default)
+        => db.Users.CountAsync(u => u.Role == UserRole.Admin && u.IsActive, ct);
 }
 
 public class MenuRepository(AppDbContext db) : IMenuRepository

@@ -6,6 +6,14 @@ public record LoginRequest(string Email, string Password);
 
 public record RefreshTokenRequest(string RefreshToken);
 
+// Cặp 1: cập nhật hồ sơ + đổi mật khẩu
+public record UpdateProfileRequest(string FullName, string PhoneNumber);
+
+public record ChangePasswordRequest(string CurrentPassword, string NewPassword);
+
+// Cặp 1: Admin tạo tài khoản nhân viên
+public record CreateStaffRequest(string FullName, string Email, string PhoneNumber, string Password);
+
 public record AuthResponse(
     string AccessToken,
     string RefreshToken,
@@ -19,5 +27,6 @@ public record UserProfileDto(
     string Email,
     string PhoneNumber,
     string Role,
-    int LoyaltyPoints
+    int LoyaltyPoints,
+    bool IsActive = true
 );

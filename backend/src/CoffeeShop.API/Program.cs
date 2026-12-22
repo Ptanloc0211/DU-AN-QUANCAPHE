@@ -8,11 +8,29 @@ using CoffeeShop.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
-builder.Services.AddOpenApi();
+// OpenAPI + khai báo Bearer JWT để Scalar UI có ô nhập token test API có [Authorize].
+builder.Services.AddOpenApi(options =>
+{
+    options.AddDocumentTransformer((document, context, ct) =>
+    {
+        document.Components ??= new OpenApiComponents();
+        document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
+        document.Components.SecuritySchemes["Bearer"] = new OpenApiSecurityScheme
+        {
+            Type = SecuritySchemeType.Http,
+            Scheme = "bearer",
+            BearerFormat = "JWT",
+            Description = "Dán accessToken (không cần gõ chữ Bearer)."
+        };
+        return Task.CompletedTask;
+    });
+});
 builder.Services.AddSignalR();
 
 builder.Services.AddApplication();
@@ -74,11 +92,15 @@ app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 if (app.Environment.IsDevelopment())
 {
+    // Tài liệu API: /openapi/v1.json  |  Giao diện test API (Scalar): /scalar/v1
     app.MapOpenApi();
+    app.MapScalarApiReference(options => options.WithTitle("Roast & Brew API"));
+
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
-    await db.Database.EnsureCreatedAsync();
+    // Dùng EF Core Migrations thay cho EnsureCreated để cả nhóm đồng bộ schema khi thêm bảng/cột.
+    await db.Database.MigrateAsync();
     await DbSeeder.SeedAsync(db, hasher);
 }
 
