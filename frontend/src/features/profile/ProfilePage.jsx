@@ -169,49 +169,49 @@ export default function ProfilePage() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 animate-fade-slide">
-      {/* Thẻ thành viên Loyalty */}
-      <div
-        className={`relative overflow-hidden rounded-3xl bg-gradient-to-br ${tier.accent} text-white p-6 sm:p-8 shadow-lg`}
-      >
-        <div className="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-white/10 blur-2xl pointer-events-none" />
+      {/* Thẻ thành viên Loyalty kiểu Roastery Dark Roast & Brushed Gold */}
+      <div className="relative overflow-hidden rounded-3xl member-card-surface text-coffee-50 p-6 sm:p-8 shadow-lg border border-coffee-700/40">
         <div className="flex flex-col sm:flex-row sm:items-center gap-5 relative">
-          <div className="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur border border-white/25 flex items-center justify-center text-2xl font-bold shrink-0">
+          <div className="w-16 h-16 rounded-2xl bg-coffee-500/25 border border-amber-200/30 flex items-center justify-center font-editorial text-2xl font-bold text-amber-100 shrink-0">
             {getInitials(user.fullName)}
           </div>
           <div className="flex-1 min-w-0">
+            <p className="text-[11px] uppercase tracking-[0.22em] text-amber-200/80 font-semibold mb-1">
+              Roast &amp; Brew Membership
+            </p>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-bold truncate">{user.fullName}</h1>
-              <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur">
-                <ShieldCheck className="w-3.5 h-3.5" />
+              <h1 className="font-editorial text-2xl font-bold truncate text-white">{user.fullName}</h1>
+              <span className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-0.5 rounded-full bg-white/15 border border-white/15 text-coffee-50">
+                <ShieldCheck className="w-3.5 h-3.5 text-amber-200" />
                 {ROLE_LABEL[user.role] || user.role}
               </span>
             </div>
-            <p className="text-sm text-white/80 truncate mt-1 flex items-center gap-1.5">
+            <p className="text-sm text-coffee-100/80 truncate mt-1 flex items-center gap-1.5">
               <Mail className="w-3.5 h-3.5 shrink-0" /> {user.email}
             </p>
             <div className="mt-4 max-w-md">
-              <div className="flex items-center justify-between text-xs text-white/90 mb-1.5">
-                <span className="inline-flex items-center gap-1 font-semibold">
-                  <Crown className="w-3.5 h-3.5 text-amber-200" /> {tier.name}
+              <div className="flex items-center justify-between text-xs text-coffee-100/90 mb-1.5">
+                <span className="inline-flex items-center gap-1 font-semibold text-amber-200">
+                  <Crown className="w-3.5 h-3.5" /> {tier.name}
                 </span>
                 <span>
                   {tier.next ? `Còn ${tier.next - points} điểm lên hạng tiếp theo` : 'Hạng cao nhất'}
                 </span>
               </div>
-              <div className="h-2 rounded-full bg-black/25 overflow-hidden">
+              <div className="h-1.5 rounded-full bg-white/15 overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-amber-300 transition-all duration-500"
+                  className="h-full rounded-full bg-gradient-to-r from-amber-300 to-coffee-500 transition-all duration-500"
                   style={{ width: `${progress}%` }}
                 />
               </div>
             </div>
           </div>
 
-          <div className="sm:text-right bg-black/20 backdrop-blur border border-white/15 rounded-2xl px-5 py-3.5 shrink-0">
+          <div className="sm:text-right bg-white/5 border border-white/15 rounded-2xl px-5 py-3.5 shrink-0">
             <div className="flex sm:justify-end items-center gap-1.5 text-xs text-amber-200 font-medium">
               <Award className="w-4 h-4" /> Điểm tích lũy
             </div>
-            <p className="text-3xl font-extrabold tracking-tight mt-0.5">{points}</p>
+            <p className="font-editorial text-3xl font-bold tracking-tight mt-0.5 text-white">{points}</p>
           </div>
         </div>
       </div>

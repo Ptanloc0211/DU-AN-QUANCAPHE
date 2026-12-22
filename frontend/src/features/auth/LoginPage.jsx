@@ -140,36 +140,38 @@ export default function LoginPage() {
   return (
     <div className="max-w-4xl mx-auto mt-4 sm:mt-8 animate-fade-slide">
       <div className="bg-white rounded-3xl shadow-lg shadow-coffee-900/5 border border-coffee-200/80 overflow-hidden grid md:grid-cols-12">
-        {/* Cột giới thiệu bên trái kiểu Login.aspx của POS365 */}
-        <div className="md:col-span-5 p365-hero-bg text-white p-8 flex flex-col justify-between relative overflow-hidden">
-          <div className="absolute -right-12 -bottom-12 w-48 h-48 rounded-full bg-white/10 blur-2xl pointer-events-none" />
+        {/* Cột ảnh nghệ thuật cà phê bên trái */}
+        <div className="md:col-span-5 coffee-hero-surface text-coffee-50 p-8 sm:p-9 flex flex-col justify-between relative">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/15 backdrop-blur text-xs font-extrabold tracking-wide">
-              <Sparkles className="w-3.5 h-3.5 text-sky-200" /> POS365 · COFFEE
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 text-[11px] uppercase tracking-[0.18em] font-semibold">
+              <Sparkles className="w-3.5 h-3.5 text-amber-200" /> Specialty Roastery
             </div>
-            <h2 className="mt-6 text-2xl sm:text-3xl font-bold leading-snug">
-              Hệ thống quản lý bán hàng quán cà phê
+            <h2 className="mt-6 font-editorial text-3xl font-bold leading-snug text-white">
+              Hương vị cà phê rang mộc mỗi sáng
             </h2>
-            <p className="mt-3 text-sm text-white/85 leading-relaxed">
-              Đồng bộ đặt món tại bàn, thu ngân POS, màn hình pha chế real-time và quản lý tài khoản theo thời gian thực.
+            <p className="mt-3 text-sm text-coffee-100/90 leading-relaxed">
+              Đặt đồ uống yêu thích theo gu riêng, tích điểm thành viên và theo dõi từng bước pha chế trực tiếp tại quầy.
             </p>
-            <ul className="mt-6 space-y-2.5 text-sm text-white/95">
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-sky-200 shrink-0" />
-                Tích điểm Loyalty tự động mỗi đơn hàng
+            <ul className="mt-7 space-y-3 text-sm text-coffee-50/95">
+              <li className="flex items-center gap-2.5">
+                <CheckCircle2 className="w-4 h-4 text-amber-300 shrink-0" />
+                Tích điểm Loyalty đổi ưu đãi mỗi đơn
               </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-sky-200 shrink-0" />
-                Theo dõi trạng thái pha chế real-time
+              <li className="flex items-center gap-2.5">
+                <CheckCircle2 className="w-4 h-4 text-amber-300 shrink-0" />
+                Gọi món tại bàn, mang đi &amp; giao hàng
               </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-sky-200 shrink-0" />
-                Phân quyền rõ ràng: Khách, Nhân viên POS &amp; Admin
+              <li className="flex items-center gap-2.5">
+                <CheckCircle2 className="w-4 h-4 text-amber-300 shrink-0" />
+                Phân quyền rõ ràng: Khách, Quầy POS &amp; Quản trị
               </li>
             </ul>
           </div>
-          <div className="mt-8 pt-4 border-t border-white/15 flex items-center gap-2 text-xs text-white/80">
-            <Coffee className="w-4 h-4" /> POS365 Coffee Management System
+          <div className="mt-10 pt-4 border-t border-white/15 flex items-center justify-between text-xs text-coffee-100/80">
+            <span className="inline-flex items-center gap-1.5 font-editorial text-sm text-white">
+              <Coffee className="w-4 h-4 text-amber-300" /> Roast &amp; Brew
+            </span>
+            <span>07:00 – 22:00</span>
           </div>
         </div>
 
@@ -203,7 +205,7 @@ export default function LoginPage() {
             </button>
           </div>
 
-          <h1 className="text-xl font-bold text-coffee-900 mb-1">
+          <h1 className="font-editorial text-2xl font-bold text-coffee-900 mb-1">
             {isRegister ? 'Đăng ký thành viên mới' : 'Chào mừng quay trở lại'}
           </h1>
           <p className="text-sm text-stone-500 mb-5">
@@ -287,7 +289,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-2.5 rounded-xl bg-[#0d6efd] hover:bg-[#0a58ca] text-white font-bold shadow-sm transition disabled:opacity-50"
+              className="w-full py-2.5 rounded-xl bg-coffee-900 hover:bg-coffee-700 text-coffee-50 font-semibold shadow-sm transition disabled:opacity-50"
             >
               {loading ? 'Đang xử lý...' : isRegister ? 'Đăng ký ngay' : 'Đăng nhập'}
             </button>
@@ -308,14 +310,14 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => fillDemo('staff@coffeeshop.vn', 'Staff@123')}
-                className="px-2.5 py-2 rounded-xl bg-blue-50 border border-blue-200 hover:bg-blue-100 font-medium text-blue-800 transition"
+                className="px-2.5 py-2 rounded-xl bg-coffee-50 border border-coffee-200 hover:bg-coffee-100 hover:border-coffee-500 font-medium text-coffee-900 transition"
               >
                 Nhân viên POS
               </button>
               <button
                 type="button"
                 onClick={() => fillDemo('admin@coffeeshop.vn', 'Admin@123')}
-                className="px-2.5 py-2 rounded-xl bg-purple-50 border border-purple-200 hover:bg-purple-100 font-medium text-purple-800 transition"
+                className="px-2.5 py-2 rounded-xl bg-coffee-50 border border-coffee-200 hover:bg-coffee-100 hover:border-coffee-500 font-medium text-coffee-900 transition"
               >
                 Admin
               </button>
