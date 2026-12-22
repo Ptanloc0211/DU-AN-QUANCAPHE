@@ -14,15 +14,28 @@ public interface IUserRepository
 
 public interface IMenuRepository
 {
-    Task<List<Category>> GetActiveCategoriesAsync(CancellationToken ct = default);
-    Task<List<Product>> GetProductsWithVariantsAsync(Guid? categoryId, bool includeUnavailable, CancellationToken ct = default);
+    Task<List<Category>> GetCategoriesAsync(bool includeInactive = false, CancellationToken ct = default);
+    Task<Category?> GetCategoryByIdAsync(Guid id, CancellationToken ct = default);
+    Task<bool> CategoryExistsAsync(Guid categoryId, CancellationToken ct = default);
+    Task<bool> CategoryNameExistsAsync(string name, Guid? excludeId = null, CancellationToken ct = default);
+    Task<int> CountProductsInCategoryAsync(Guid categoryId, CancellationToken ct = default);
+    Task AddCategoryAsync(Category category, CancellationToken ct = default);
+    void RemoveCategory(Category category);
+
+    Task<(List<Product> Items, int TotalItems)> GetProductsPagedAsync(ProductQueryParams query, CancellationToken ct = default);
     Task<Product?> GetProductByIdAsync(Guid id, CancellationToken ct = default);
     Task<List<ProductVariant>> GetVariantsByIdsAsync(IEnumerable<Guid> ids, CancellationToken ct = default);
-    Task<List<Topping>> GetToppingsAsync(bool includeUnavailable, CancellationToken ct = default);
-    Task<List<Topping>> GetToppingsByIdsAsync(IEnumerable<Guid> ids, CancellationToken ct = default);
-    Task<bool> CategoryExistsAsync(Guid categoryId, CancellationToken ct = default);
     Task AddProductAsync(Product product, CancellationToken ct = default);
     void RemoveProduct(Product product);
+    Task AddProductVariantAsync(ProductVariant variant, CancellationToken ct = default);
+    void RemoveProductVariants(IEnumerable<ProductVariant> variants);
+
+    Task<List<Topping>> GetToppingsAsync(bool includeUnavailable, CancellationToken ct = default);
+    Task<Topping?> GetToppingByIdAsync(Guid id, CancellationToken ct = default);
+    Task<List<Topping>> GetToppingsByIdsAsync(IEnumerable<Guid> ids, CancellationToken ct = default);
+    Task<bool> ToppingNameExistsAsync(string name, Guid? excludeId = null, CancellationToken ct = default);
+    Task AddToppingAsync(Topping topping, CancellationToken ct = default);
+    void RemoveTopping(Topping topping);
 }
 
 public interface IOrderRepository
@@ -60,4 +73,10 @@ public interface IOrderNotifier
 {
     Task NotifyOrderCreatedAsync(OrderDto order, CancellationToken ct = default);
     Task NotifyOrderStatusUpdatedAsync(OrderDto order, CancellationToken ct = default);
+}
+
+public interface IImageStorageService
+{
+    Task<string> SaveProductImageAsync(Stream fileStream, string originalFileName, CancellationToken ct = default);
+    void DeleteProductImageIfLocal(string? imageUrl);
 }

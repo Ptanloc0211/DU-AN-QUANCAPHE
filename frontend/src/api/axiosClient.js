@@ -64,7 +64,7 @@ axiosClient.interceptors.response.use(
       }
     }
 
-    const message = error.response?.data?.message || error.message || 'Da co loi xay ra'
+    const message = error.response?.data?.message || error.message || 'Đã có lỗi xảy ra'
     return Promise.reject(new Error(message))
   }
 )

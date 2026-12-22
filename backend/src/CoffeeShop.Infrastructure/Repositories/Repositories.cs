@@ -25,23 +25,91 @@ public class UserRepository(AppDbContext db) : IUserRepository
 
 public class MenuRepository(AppDbContext db) : IMenuRepository
 {
-    public Task<List<Category>> GetActiveCategoriesAsync(CancellationToken ct = default)
-        => db.Categories.Where(c => c.IsActive).OrderBy(c => c.DisplayOrder).ToListAsync(ct);
+    public Task<List<Category>> GetCategoriesAsync(bool includeInactive = false, CancellationToken ct = default)
+    {
+        var query = db.Categories.Include(c => c.Products).AsQueryable();
+        if (!includeInactive)
+            query = query.Where(c => c.IsActive);
 
-    public Task<List<Product>> GetProductsWithVariantsAsync(Guid? categoryId, bool includeUnavailable, CancellationToken ct = default)
+        return query.OrderBy(c => c.DisplayOrder).ThenBy(c => c.Name).ToListAsync(ct);
+    }
+
+    public Task<Category?> GetCategoryByIdAsync(Guid id, CancellationToken ct = default)
+        => db.Categories.Include(c => c.Products).FirstOrDefaultAsync(c => c.Id == id, ct);
+
+    public Task<bool> CategoryExistsAsync(Guid categoryId, CancellationToken ct = default)
+        => db.Categories.AnyAsync(c => c.Id == categoryId, ct);
+
+    public Task<bool> CategoryNameExistsAsync(string name, Guid? excludeId = null, CancellationToken ct = default)
+    {
+        var normalized = name.Trim().ToLower();
+        return db.Categories.AnyAsync(
+            c => c.Name.ToLower() == normalized && (!excludeId.HasValue || c.Id != excludeId.Value),
+            ct);
+    }
+
+    public Task<int> CountProductsInCategoryAsync(Guid categoryId, CancellationToken ct = default)
+        => db.Products.CountAsync(p => p.CategoryId == categoryId, ct);
+
+    public Task AddCategoryAsync(Category category, CancellationToken ct = default)
+        => db.Categories.AddAsync(category, ct).AsTask();
+
+    public void RemoveCategory(Category category) => db.Categories.Remove(category);
+
+    public async Task<(List<Product> Items, int TotalItems)> GetProductsPagedAsync(ProductQueryParams queryParams, CancellationToken ct = default)
     {
         var query = db.Products
             .Include(p => p.Category)
             .Include(p => p.Variants)
             .AsQueryable();
 
-        if (!includeUnavailable)
-            query = query.Where(p => p.IsAvailable);
+        if (!queryParams.IncludeUnavailable)
+            query = query.Where(p => p.IsAvailable && p.Category.IsActive);
 
-        if (categoryId is not null)
-            query = query.Where(p => p.CategoryId == categoryId);
+        if (queryParams.CategoryId is not null)
+            query = query.Where(p => p.CategoryId == queryParams.CategoryId);
 
-        return query.OrderBy(p => p.Category.DisplayOrder).ThenBy(p => p.Name).ToListAsync(ct);
+        if (!string.IsNullOrWhiteSpace(queryParams.Search))
+        {
+            var keyword = queryParams.Search.Trim().ToLower();
+            query = query.Where(p =>
+                p.Name.ToLower().Contains(keyword) ||
+                (p.Description != null && p.Description.ToLower().Contains(keyword)));
+        }
+
+        if (queryParams.MinPrice.HasValue || queryParams.MaxPrice.HasValue)
+        {
+            var min = queryParams.MinPrice;
+            var max = queryParams.MaxPrice;
+            query = query.Where(p => p.Variants.Any(v =>
+                (!min.HasValue || v.Price >= min.Value) &&
+                (!max.HasValue || v.Price <= max.Value)));
+        }
+
+        var totalItems = await query.CountAsync(ct);
+
+        query = queryParams.SortBy?.Trim().ToLowerInvariant() switch
+        {
+            "price_asc" => query
+                .OrderBy(p => p.Variants.Any() ? p.Variants.Min(v => v.Price) : 0m)
+                .ThenBy(p => p.Name),
+            "price_desc" => query
+                .OrderByDescending(p => p.Variants.Any() ? p.Variants.Min(v => v.Price) : 0m)
+                .ThenBy(p => p.Name),
+            "name_asc" => query.OrderBy(p => p.Name),
+            "newest" => query.OrderByDescending(p => p.CreatedAt),
+            _ => query.OrderBy(p => p.Category.DisplayOrder).ThenBy(p => p.Name)
+        };
+
+        var page = Math.Max(1, queryParams.Page);
+        var pageSize = Math.Clamp(queryParams.PageSize, 1, 100);
+
+        var items = await query
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(ct);
+
+        return (items, totalItems);
     }
 
     public Task<Product?> GetProductByIdAsync(Guid id, CancellationToken ct = default)
@@ -49,6 +117,17 @@ public class MenuRepository(AppDbContext db) : IMenuRepository
 
     public Task<List<ProductVariant>> GetVariantsByIdsAsync(IEnumerable<Guid> ids, CancellationToken ct = default)
         => db.ProductVariants.Include(v => v.Product).Where(v => ids.Contains(v.Id)).ToListAsync(ct);
+
+    public Task AddProductAsync(Product product, CancellationToken ct = default)
+        => db.Products.AddAsync(product, ct).AsTask();
+
+    public void RemoveProduct(Product product) => db.Products.Remove(product);
+
+    public Task AddProductVariantAsync(ProductVariant variant, CancellationToken ct = default)
+        => db.ProductVariants.AddAsync(variant, ct).AsTask();
+
+    public void RemoveProductVariants(IEnumerable<ProductVariant> variants)
+        => db.ProductVariants.RemoveRange(variants);
 
     public Task<List<Topping>> GetToppingsAsync(bool includeUnavailable, CancellationToken ct = default)
     {
@@ -59,16 +138,24 @@ public class MenuRepository(AppDbContext db) : IMenuRepository
         return query.OrderBy(t => t.Name).ToListAsync(ct);
     }
 
+    public Task<Topping?> GetToppingByIdAsync(Guid id, CancellationToken ct = default)
+        => db.Toppings.FirstOrDefaultAsync(t => t.Id == id, ct);
+
     public Task<List<Topping>> GetToppingsByIdsAsync(IEnumerable<Guid> ids, CancellationToken ct = default)
         => db.Toppings.Where(t => ids.Contains(t.Id)).ToListAsync(ct);
 
-    public Task<bool> CategoryExistsAsync(Guid categoryId, CancellationToken ct = default)
-        => db.Categories.AnyAsync(c => c.Id == categoryId, ct);
+    public Task<bool> ToppingNameExistsAsync(string name, Guid? excludeId = null, CancellationToken ct = default)
+    {
+        var normalized = name.Trim().ToLower();
+        return db.Toppings.AnyAsync(
+            t => t.Name.ToLower() == normalized && (!excludeId.HasValue || t.Id != excludeId.Value),
+            ct);
+    }
 
-    public Task AddProductAsync(Product product, CancellationToken ct = default)
-        => db.Products.AddAsync(product, ct).AsTask();
+    public Task AddToppingAsync(Topping topping, CancellationToken ct = default)
+        => db.Toppings.AddAsync(topping, ct).AsTask();
 
-    public void RemoveProduct(Product product) => db.Products.Remove(product);
+    public void RemoveTopping(Topping topping) => db.Toppings.Remove(topping);
 }
 
 public class OrderRepository(AppDbContext db) : IOrderRepository
