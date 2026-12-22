@@ -1,6 +1,7 @@
 using System.Text;
 using CoffeeShop.API.Hubs;
 using CoffeeShop.API.Middlewares;
+using CoffeeShop.API.Services;
 using CoffeeShop.Application;
 using CoffeeShop.Application.Interfaces;
 using CoffeeShop.Infrastructure;
@@ -18,6 +19,7 @@ builder.Services.AddSignalR();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddScoped<IOrderNotifier, SignalROrderNotifier>();
+builder.Services.AddScoped<IImageStorageService, LocalImageStorageService>();
 
 var jwtSecret = builder.Configuration["Jwt:Secret"] ?? throw new InvalidOperationException("Jwt:Secret is missing.");
 var jwtIssuer = builder.Configuration["Jwt:Issuer"] ?? "CoffeeShopAPI";
@@ -83,6 +85,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseStaticFiles();
 app.UseCors("FrontendPolicy");
 app.UseAuthentication();
 app.UseAuthorization();

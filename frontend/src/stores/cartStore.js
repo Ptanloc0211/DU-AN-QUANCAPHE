@@ -2,6 +2,9 @@ import { create } from 'zustand'
 
 export const useCartStore = create((set, get) => ({
   items: [],
+  tableId: null,
+
+  setTableId: (tableId) => set({ tableId: tableId || null }),
 
   addItem: (item) => {
     const key = `${item.productVariantId}-${item.iceLevel}-${item.sugarLevel}-${(item.toppingIds || [])

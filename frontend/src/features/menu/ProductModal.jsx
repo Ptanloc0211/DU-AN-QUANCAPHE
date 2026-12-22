@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { X, Plus, Minus } from 'lucide-react'
+import toast from 'react-hot-toast'
 import { formatVnd } from '../../utils/format'
+import ProductImage from '../../components/ProductImage'
 import { useCartStore } from '../../stores/cartStore'
 
 export default function ProductModal({ product, toppings, onClose }) {
@@ -38,18 +40,32 @@ export default function ProductModal({ product, toppings, onClose }) {
       toppingIds: selectedToppingIds,
       toppings: chosenToppings,
     })
+    toast.success(`Đã thêm ${product.name} (${selectedVariant.sizeName}) vào giỏ`)
     onClose()
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 relative">
+    <div
+      className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+      onClick={onClose}
+    >
+      <div
+        className="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 relative"
+        onClick={(e) => e.stopPropagation()}
+      >
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 p-1.5 rounded-full hover:bg-stone-100"
+          className="absolute top-4 right-4 p-1.5 rounded-full bg-white/90 hover:bg-stone-100 z-10"
+          aria-label="Đóng"
         >
           <X className="w-5 h-5" />
         </button>
+
+        <ProductImage
+          src={product.imageUrl}
+          alt={product.name}
+          className="w-full h-44 object-cover rounded-xl mb-4"
+        />
 
         <h2 className="text-xl font-bold text-coffee-900 pr-8">{product.name}</h2>
         <p className="text-sm text-stone-500 mt-1">{product.description}</p>
@@ -60,6 +76,7 @@ export default function ProductModal({ product, toppings, onClose }) {
             {product.variants.map((variant) => (
               <button
                 key={variant.id}
+                type="button"
                 onClick={() => setSelectedVariant(variant)}
                 className={`px-4 py-2 rounded-lg border text-sm font-medium transition ${
                   selectedVariant.id === variant.id
@@ -80,6 +97,7 @@ export default function ProductModal({ product, toppings, onClose }) {
               {[0, 50, 100].map((val) => (
                 <button
                   key={val}
+                  type="button"
                   onClick={() => setIceLevel(val)}
                   className={`flex-1 py-1.5 rounded-lg border text-xs font-medium ${
                     iceLevel === val
@@ -98,6 +116,7 @@ export default function ProductModal({ product, toppings, onClose }) {
               {[0, 50, 100].map((val) => (
                 <button
                   key={val}
+                  type="button"
                   onClick={() => setSugarLevel(val)}
                   className={`flex-1 py-1.5 rounded-lg border text-xs font-medium ${
                     sugarLevel === val
@@ -153,6 +172,7 @@ export default function ProductModal({ product, toppings, onClose }) {
         <div className="mt-6 pt-4 border-t border-stone-200 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <button
+              type="button"
               onClick={() => setQuantity((q) => Math.max(1, q - 1))}
               className="p-2 rounded-lg border border-stone-300 hover:bg-stone-100"
             >
@@ -160,6 +180,7 @@ export default function ProductModal({ product, toppings, onClose }) {
             </button>
             <span className="font-semibold w-6 text-center">{quantity}</span>
             <button
+              type="button"
               onClick={() => setQuantity((q) => q + 1)}
               className="p-2 rounded-lg border border-stone-300 hover:bg-stone-100"
             >
@@ -168,6 +189,7 @@ export default function ProductModal({ product, toppings, onClose }) {
           </div>
 
           <button
+            type="button"
             onClick={handleAddToCart}
             className="flex-1 py-3 px-4 rounded-xl bg-coffee-700 text-white font-semibold hover:bg-coffee-900 transition"
           >
