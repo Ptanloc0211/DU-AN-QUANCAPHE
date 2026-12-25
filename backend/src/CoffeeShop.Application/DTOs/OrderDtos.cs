@@ -25,6 +25,10 @@ public record CreateOrderRequest(
 
 public record UpdateOrderStatusRequest(OrderStatus Status);
 
+public record ConfirmPaymentRequest(string? TransactionRef = null);
+
+public record CancelOrderRequest(string? OrderCode = null);
+
 public record OrderItemToppingDto(string ToppingName, decimal ToppingPrice);
 
 public record OrderItemDto(
@@ -55,7 +59,9 @@ public record OrderDto(
     string PaymentStatus,
     string? Note,
     DateTime CreatedAt,
-    List<OrderItemDto> Items
+    List<OrderItemDto> Items,
+    string? QrCodeUrl = null,
+    DateTime? PaidAt = null
 );
 
 public record TableDto(Guid Id, string TableCode, string Name, int Capacity, string Status);

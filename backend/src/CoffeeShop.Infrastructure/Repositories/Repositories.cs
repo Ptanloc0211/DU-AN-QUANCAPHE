@@ -77,10 +77,29 @@ public class OrderRepository(AppDbContext db) : IOrderRepository
         => db.Orders
             .Include(o => o.User)
             .Include(o => o.Table)
+            .Include(o => o.Voucher)
             .Include(o => o.Payment)
             .Include(o => o.Items)
                 .ThenInclude(i => i.Toppings)
             .FirstOrDefaultAsync(o => o.Id == id, ct);
+
+    public Task<Order?> GetByOrderCodeWithDetailsAsync(string orderCode, CancellationToken ct = default)
+        => db.Orders
+            .Include(o => o.User)
+            .Include(o => o.Table)
+            .Include(o => o.Voucher)
+            .Include(o => o.Payment)
+            .Include(o => o.Items)
+                .ThenInclude(i => i.Toppings)
+            .FirstOrDefaultAsync(o => o.OrderCode == orderCode, ct);
+
+    public Task<bool> HasOtherActiveOrdersForTableAsync(Guid tableId, Guid excludeOrderId, CancellationToken ct = default)
+        => db.Orders.AnyAsync(
+            o => o.TableId == tableId
+                 && o.Id != excludeOrderId
+                 && o.Status != OrderStatus.Completed
+                 && o.Status != OrderStatus.Cancelled,
+            ct);
 
     public Task<List<Order>> GetOrdersAsync(OrderStatus? status, Guid? userId, int limit, CancellationToken ct = default)
     {
@@ -103,6 +122,17 @@ public class OrderRepository(AppDbContext db) : IOrderRepository
 
     public Task<Voucher?> GetVoucherByCodeAsync(string code, CancellationToken ct = default)
         => db.Vouchers.FirstOrDefaultAsync(v => v.Code == code, ct);
+
+    public Task<List<Voucher>> GetVouchersAsync(CancellationToken ct = default)
+        => db.Vouchers.OrderByDescending(v => v.CreatedAt).ToListAsync(ct);
+
+    public Task<Voucher?> GetVoucherByIdAsync(Guid id, CancellationToken ct = default)
+        => db.Vouchers.FirstOrDefaultAsync(v => v.Id == id, ct);
+
+    public Task AddVoucherAsync(Voucher voucher, CancellationToken ct = default)
+        => db.Vouchers.AddAsync(voucher, ct).AsTask();
+
+    public void RemoveVoucher(Voucher voucher) => db.Vouchers.Remove(voucher);
 
     public Task<CafeTable?> GetTableByIdAsync(Guid tableId, CancellationToken ct = default)
         => db.CafeTables.FirstOrDefaultAsync(t => t.Id == tableId, ct);

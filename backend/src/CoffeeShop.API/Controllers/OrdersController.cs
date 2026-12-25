@@ -5,6 +5,7 @@ using CoffeeShop.Application.Services;
 using CoffeeShop.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace CoffeeShop.API.Controllers;
 
@@ -42,9 +43,40 @@ public class OrdersController(OrderService orderService) : ControllerBase
         return Ok(ApiResponse<List<OrderDto>>.Ok(orders));
     }
 
+    [AllowAnonymous]
+    [HttpGet("track/{orderCode}")]
+    public async Task<ActionResult<ApiResponse<OrderDto>>> TrackOrder(string orderCode, CancellationToken ct)
+        => Ok(ApiResponse<OrderDto>.Ok(await orderService.GetOrderByCodeAsync(orderCode, ct)));
+
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<ApiResponse<OrderDto>>> GetOrder(Guid id, CancellationToken ct)
         => Ok(ApiResponse<OrderDto>.Ok(await orderService.GetOrderByIdAsync(id, ct)));
+
+    [Authorize(Roles = "Staff,Admin")]
+    [HttpPost("{id:guid}/confirm-payment")]
+    public async Task<ActionResult<ApiResponse<OrderDto>>> ConfirmPayment(
+        Guid id,
+        [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] ConfirmPaymentRequest? request = null,
+        CancellationToken ct = default)
+    {
+        var order = await orderService.ConfirmPaymentAsync(id, request, ct);
+        return Ok(ApiResponse<OrderDto>.Ok(order, "Payment confirmed."));
+    }
+
+    [AllowAnonymous]
+    [HttpPost("{id:guid}/cancel")]
+    public async Task<ActionResult<ApiResponse<OrderDto>>> CancelOrder(
+        Guid id,
+        [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] CancelOrderRequest? request = null,
+        CancellationToken ct = default)
+    {
+        var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        Guid? userId = Guid.TryParse(userIdClaim, out var parsed) ? parsed : null;
+        var isStaffOrAdmin = User.IsInRole("Staff") || User.IsInRole("Admin");
+
+        var order = await orderService.CancelOrderAsync(id, userId, isStaffOrAdmin, request?.OrderCode, ct);
+        return Ok(ApiResponse<OrderDto>.Ok(order, "Order cancelled."));
+    }
 
     [Authorize(Roles = "Staff,Admin")]
     [HttpPatch("{id:guid}/status")]

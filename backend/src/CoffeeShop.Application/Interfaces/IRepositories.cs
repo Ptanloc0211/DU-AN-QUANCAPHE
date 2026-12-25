@@ -28,8 +28,14 @@ public interface IMenuRepository
 public interface IOrderRepository
 {
     Task<Order?> GetByIdWithDetailsAsync(Guid id, CancellationToken ct = default);
+    Task<Order?> GetByOrderCodeWithDetailsAsync(string orderCode, CancellationToken ct = default);
+    Task<bool> HasOtherActiveOrdersForTableAsync(Guid tableId, Guid excludeOrderId, CancellationToken ct = default);
     Task<List<Order>> GetOrdersAsync(OrderStatus? status, Guid? userId, int limit, CancellationToken ct = default);
     Task<Voucher?> GetVoucherByCodeAsync(string code, CancellationToken ct = default);
+    Task<List<Voucher>> GetVouchersAsync(CancellationToken ct = default);
+    Task<Voucher?> GetVoucherByIdAsync(Guid id, CancellationToken ct = default);
+    Task AddVoucherAsync(Voucher voucher, CancellationToken ct = default);
+    void RemoveVoucher(Voucher voucher);
     Task<CafeTable?> GetTableByIdAsync(Guid tableId, CancellationToken ct = default);
     Task<List<CafeTable>> GetTablesAsync(CancellationToken ct = default);
     Task AddOrderAsync(Order order, CancellationToken ct = default);

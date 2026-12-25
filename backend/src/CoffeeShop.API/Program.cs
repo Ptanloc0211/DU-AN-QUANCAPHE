@@ -2,6 +2,7 @@ using System.Text;
 using CoffeeShop.API.Hubs;
 using CoffeeShop.API.Middlewares;
 using CoffeeShop.Application;
+using CoffeeShop.Application.Common;
 using CoffeeShop.Application.Interfaces;
 using CoffeeShop.Infrastructure;
 using CoffeeShop.Infrastructure.Persistence;
@@ -15,6 +16,8 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddSignalR();
 
+var vietQrOptions = builder.Configuration.GetSection("VietQR").Get<VietQrOptions>() ?? new VietQrOptions();
+builder.Services.AddSingleton(vietQrOptions);
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddScoped<IOrderNotifier, SignalROrderNotifier>();
