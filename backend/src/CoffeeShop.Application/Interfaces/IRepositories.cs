@@ -44,6 +44,8 @@ public interface IOrderRepository
     void RemoveTable(CafeTable table);
     Task AddOrderAsync(Order order, CancellationToken ct = default);
     Task<DashboardSummaryDto> GetDashboardSummaryAsync(CancellationToken ct = default);
+    Task<List<DailyRevenueDto>> GetDailyRevenueAsync(DateOnly startDate, DateOnly endDate, CancellationToken ct = default);
+    Task<List<TopProductDto>> GetTopProductsAsync(int top, CancellationToken ct = default);
 }
 
 public interface IUnitOfWork

@@ -72,3 +72,15 @@ public record DashboardSummaryDto(
     int PendingOrdersCount,
     int ActiveProductsCount
 );
+
+public record DailyRevenueDto(
+    DateOnly Date,
+    decimal Revenue,
+    int OrdersCount
+);
+
+public record TopProductDto(
+    string ProductName,
+    int TotalQuantity,
+    decimal TotalRevenue
+);

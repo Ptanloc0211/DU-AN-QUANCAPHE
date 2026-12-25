@@ -124,4 +124,16 @@ public class DashboardController(OrderService orderService) : ControllerBase
     [HttpGet("summary")]
     public async Task<ActionResult<ApiResponse<DashboardSummaryDto>>> GetSummary(CancellationToken ct)
         => Ok(ApiResponse<DashboardSummaryDto>.Ok(await orderService.GetDashboardSummaryAsync(ct)));
+
+    [HttpGet("revenue")]
+    public async Task<ActionResult<ApiResponse<List<DailyRevenueDto>>>> GetRevenue(
+        [FromQuery] int days = 7,
+        CancellationToken ct = default)
+        => Ok(ApiResponse<List<DailyRevenueDto>>.Ok(await orderService.GetRevenueChartAsync(days, ct)));
+
+    [HttpGet("top-products")]
+    public async Task<ActionResult<ApiResponse<List<TopProductDto>>>> GetTopProducts(
+        [FromQuery] int top = 5,
+        CancellationToken ct = default)
+        => Ok(ApiResponse<List<TopProductDto>>.Ok(await orderService.GetTopProductsAsync(top, ct)));
 }

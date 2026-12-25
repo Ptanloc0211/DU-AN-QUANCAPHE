@@ -166,6 +166,57 @@ public class OrderRepository(AppDbContext db) : IOrderRepository
             activeProducts
         );
     }
+
+    public async Task<List<DailyRevenueDto>> GetDailyRevenueAsync(
+        DateOnly startDate,
+        DateOnly endDate,
+        CancellationToken ct = default)
+    {
+        var startUtc = DateTime.SpecifyKind(startDate.ToDateTime(TimeOnly.MinValue), DateTimeKind.Utc);
+        var endExclusiveUtc = DateTime.SpecifyKind(endDate.AddDays(1).ToDateTime(TimeOnly.MinValue), DateTimeKind.Utc);
+
+        var orders = await db.Orders
+            .AsNoTracking()
+            .Where(o => o.CreatedAt >= startUtc && o.CreatedAt < endExclusiveUtc && o.Status != OrderStatus.Cancelled)
+            .Select(o => new { o.CreatedAt, o.TotalAmount })
+            .ToListAsync(ct);
+
+        return orders
+            .GroupBy(o => DateOnly.FromDateTime(o.CreatedAt))
+            .Select(g => new DailyRevenueDto(
+                g.Key,
+                g.Sum(x => x.TotalAmount),
+                g.Count()
+            ))
+            .OrderBy(x => x.Date)
+            .ToList();
+    }
+
+    public async Task<List<TopProductDto>> GetTopProductsAsync(int top, CancellationToken ct = default)
+    {
+        var items = await db.OrderItems
+            .AsNoTracking()
+            .Where(i => i.Order.Status != OrderStatus.Cancelled)
+            .Select(i => new
+            {
+                i.ProductName,
+                i.Quantity,
+                LineTotal = (i.UnitPrice + i.Toppings.Sum(t => t.ToppingPrice)) * i.Quantity
+            })
+            .ToListAsync(ct);
+
+        return items
+            .GroupBy(x => x.ProductName)
+            .Select(g => new TopProductDto(
+                g.Key,
+                g.Sum(x => x.Quantity),
+                g.Sum(x => x.LineTotal)
+            ))
+            .OrderByDescending(x => x.TotalQuantity)
+            .ThenByDescending(x => x.TotalRevenue)
+            .Take(top)
+            .ToList();
+    }
 }
 
 public class UnitOfWork(AppDbContext db) : IUnitOfWork

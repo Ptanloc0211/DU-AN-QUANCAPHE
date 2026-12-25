@@ -341,6 +341,36 @@ public class OrderService(
     public Task<DashboardSummaryDto> GetDashboardSummaryAsync(CancellationToken ct = default)
         => orderRepository.GetDashboardSummaryAsync(ct);
 
+    public async Task<List<DailyRevenueDto>> GetRevenueChartAsync(int days = 7, CancellationToken ct = default)
+    {
+        if (days is < 1 or > 365)
+            throw new AppException("Days must be between 1 and 365.", 400);
+
+        var endDate = DateOnly.FromDateTime(DateTime.UtcNow);
+        var startDate = endDate.AddDays(-(days - 1));
+
+        var raw = await orderRepository.GetDailyRevenueAsync(startDate, endDate, ct);
+        var map = raw.ToDictionary(x => x.Date);
+
+        var series = new List<DailyRevenueDto>(days);
+        for (var d = startDate; d <= endDate; d = d.AddDays(1))
+        {
+            series.Add(map.TryGetValue(d, out var entry)
+                ? entry
+                : new DailyRevenueDto(d, 0m, 0));
+        }
+
+        return series;
+    }
+
+    public Task<List<TopProductDto>> GetTopProductsAsync(int top = 5, CancellationToken ct = default)
+    {
+        if (top is < 1 or > 50)
+            throw new AppException("Top must be between 1 and 50.", 400);
+
+        return orderRepository.GetTopProductsAsync(top, ct);
+    }
+
     private static OrderDto MapOrder(Order order) => new(
         order.Id,
         order.OrderCode,

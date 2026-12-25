@@ -235,6 +235,12 @@ public class OrderServicePhase1Tests
         }
         public Task<DashboardSummaryDto> GetDashboardSummaryAsync(CancellationToken ct = default)
             => Task.FromResult(new DashboardSummaryDto(0, 0, 0, 0));
+
+        public Task<List<DailyRevenueDto>> GetDailyRevenueAsync(DateOnly startDate, DateOnly endDate, CancellationToken ct = default)
+            => Task.FromResult(new List<DailyRevenueDto>());
+
+        public Task<List<TopProductDto>> GetTopProductsAsync(int top, CancellationToken ct = default)
+            => Task.FromResult(new List<TopProductDto>());
     }
 
     private sealed class FakeMenuRepository : IMenuRepository
