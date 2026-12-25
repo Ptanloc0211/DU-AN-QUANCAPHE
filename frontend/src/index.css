@@ -8,11 +8,14 @@
   }
 
   #pos-print-receipt,
-  #pos-print-receipt * {
+  #pos-print-receipt *,
+  #admin-print-qr,
+  #admin-print-qr * {
     visibility: visible;
   }
 
-  #pos-print-receipt {
+  #pos-print-receipt,
+  #admin-print-qr {
     position: absolute;
     left: 0;
     top: 0;

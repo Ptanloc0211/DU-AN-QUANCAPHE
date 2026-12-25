@@ -40,4 +40,6 @@ export const tableApi = {
 
 export const dashboardApi = {
   getSummary: () => axiosClient.get('/dashboard/summary'),
+  getRevenue: (days = 7) => axiosClient.get('/dashboard/revenue', { params: { days } }),
+  getTopProducts: (top = 5) => axiosClient.get('/dashboard/top-products', { params: { top } }),
 }
