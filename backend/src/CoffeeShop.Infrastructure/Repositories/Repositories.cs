@@ -82,7 +82,14 @@ public class OrderRepository(AppDbContext db) : IOrderRepository
                 .ThenInclude(i => i.Toppings)
             .FirstOrDefaultAsync(o => o.Id == id, ct);
 
-    public Task<List<Order>> GetOrdersAsync(OrderStatus? status, Guid? userId, int limit, CancellationToken ct = default)
+    public Task<List<Order>> GetOrdersAsync(
+        OrderStatus? status,
+        Guid? userId,
+        int limit,
+        OrderType? orderType = null,
+        DateOnly? date = null,
+        string? search = null,
+        CancellationToken ct = default)
     {
         var query = db.Orders
             .Include(o => o.User)
@@ -98,6 +105,25 @@ public class OrderRepository(AppDbContext db) : IOrderRepository
         if (userId is not null)
             query = query.Where(o => o.UserId == userId);
 
+        if (orderType is not null)
+            query = query.Where(o => o.OrderType == orderType);
+
+        if (date is not null)
+        {
+            var startUtc = DateTime.SpecifyKind(date.Value.ToDateTime(TimeOnly.MinValue), DateTimeKind.Utc);
+            var endUtc = startUtc.AddDays(1);
+            query = query.Where(o => o.CreatedAt >= startUtc && o.CreatedAt < endUtc);
+        }
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim().ToLower();
+            query = query.Where(o =>
+                o.OrderCode.ToLower().Contains(term) ||
+                (o.CustomerName != null && o.CustomerName.ToLower().Contains(term)) ||
+                (o.CustomerPhone != null && o.CustomerPhone.ToLower().Contains(term)));
+        }
+
         return query.OrderByDescending(o => o.CreatedAt).Take(limit).ToListAsync(ct);
     }
 
@@ -107,8 +133,16 @@ public class OrderRepository(AppDbContext db) : IOrderRepository
     public Task<CafeTable?> GetTableByIdAsync(Guid tableId, CancellationToken ct = default)
         => db.CafeTables.FirstOrDefaultAsync(t => t.Id == tableId, ct);
 
+    public Task<CafeTable?> GetTableByCodeAsync(string tableCode, CancellationToken ct = default)
+        => db.CafeTables.FirstOrDefaultAsync(t => t.TableCode == tableCode, ct);
+
     public Task<List<CafeTable>> GetTablesAsync(CancellationToken ct = default)
         => db.CafeTables.OrderBy(t => t.TableCode).ToListAsync(ct);
+
+    public Task AddTableAsync(CafeTable table, CancellationToken ct = default)
+        => db.CafeTables.AddAsync(table, ct).AsTask();
+
+    public void RemoveTable(CafeTable table) => db.CafeTables.Remove(table);
 
     public Task AddOrderAsync(Order order, CancellationToken ct = default)
         => db.Orders.AddAsync(order, ct).AsTask();

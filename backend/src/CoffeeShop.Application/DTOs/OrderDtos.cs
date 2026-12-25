@@ -60,6 +60,12 @@ public record OrderDto(
 
 public record TableDto(Guid Id, string TableCode, string Name, int Capacity, string Status);
 
+public record CreateTableRequest(string TableCode, string Name, int Capacity);
+
+public record UpdateTableRequest(string TableCode, string Name, int Capacity, TableStatus Status);
+
+public record UpdateTableStatusRequest(TableStatus Status);
+
 public record DashboardSummaryDto(
     int TodayOrdersCount,
     decimal TodayRevenue,

@@ -163,9 +163,16 @@ public class OrderService(
         }
     }
 
-    public async Task<List<OrderDto>> GetOrdersAsync(OrderStatus? status, Guid? userId, int limit = 50, CancellationToken ct = default)
+    public async Task<List<OrderDto>> GetOrdersAsync(
+        OrderStatus? status,
+        Guid? userId,
+        int limit = 50,
+        OrderType? orderType = null,
+        DateOnly? date = null,
+        string? search = null,
+        CancellationToken ct = default)
     {
-        var orders = await orderRepository.GetOrdersAsync(status, userId, limit, ct);
+        var orders = await orderRepository.GetOrdersAsync(status, userId, limit, orderType, date, search, ct);
         return orders.Select(MapOrder).ToList();
     }
 
@@ -216,13 +223,120 @@ public class OrderService(
         return dto;
     }
 
+    public async Task<OrderDto> ConfirmPaymentAsync(Guid id, CancellationToken ct = default)
+    {
+        var order = await orderRepository.GetByIdWithDetailsAsync(id, ct)
+            ?? throw new AppException("Order not found.", 404);
+
+        if (order.Status == OrderStatus.Cancelled)
+            throw new AppException("Cannot confirm payment for a cancelled order.", 400);
+
+        if (order.Payment is null)
+            throw new AppException("Payment record not found for this order.", 400);
+
+        if (order.Payment.Status == PaymentStatus.Paid)
+            throw new AppException("Order is already paid.", 400);
+
+        order.Payment.Status = PaymentStatus.Paid;
+        order.Payment.PaidAt = DateTime.UtcNow;
+        order.UpdatedAt = DateTime.UtcNow;
+
+        await unitOfWork.SaveChangesAsync(ct);
+
+        var dto = MapOrder(order);
+        await orderNotifier.NotifyOrderStatusUpdatedAsync(dto, ct);
+        return dto;
+    }
+
     public async Task<List<TableDto>> GetTablesAsync(CancellationToken ct = default)
     {
         var tables = await orderRepository.GetTablesAsync(ct);
-        return tables
-            .Select(t => new TableDto(t.Id, t.TableCode, t.Name, t.Capacity, t.Status.ToString()))
-            .ToList();
+        return tables.Select(MapTable).ToList();
     }
+
+    public async Task<TableDto> CreateTableAsync(CreateTableRequest request, CancellationToken ct = default)
+    {
+        var tableCode = request.TableCode.Trim().ToUpperInvariant();
+        var name = request.Name.Trim();
+
+        if (string.IsNullOrWhiteSpace(tableCode) || string.IsNullOrWhiteSpace(name))
+            throw new AppException("Table code and name are required.");
+
+        if (request.Capacity <= 0)
+            throw new AppException("Table capacity must be greater than zero.");
+
+        var existing = await orderRepository.GetTableByCodeAsync(tableCode, ct);
+        if (existing is not null)
+            throw new AppException("Table code already exists.", 409);
+
+        var table = new CafeTable
+        {
+            TableCode = tableCode,
+            Name = name,
+            Capacity = request.Capacity,
+            Status = TableStatus.Available
+        };
+
+        await orderRepository.AddTableAsync(table, ct);
+        await unitOfWork.SaveChangesAsync(ct);
+
+        return MapTable(table);
+    }
+
+    public async Task<TableDto> UpdateTableAsync(Guid id, UpdateTableRequest request, CancellationToken ct = default)
+    {
+        var table = await orderRepository.GetTableByIdAsync(id, ct)
+            ?? throw new AppException("Table not found.", 404);
+
+        var tableCode = request.TableCode.Trim().ToUpperInvariant();
+        var name = request.Name.Trim();
+
+        if (string.IsNullOrWhiteSpace(tableCode) || string.IsNullOrWhiteSpace(name))
+            throw new AppException("Table code and name are required.");
+
+        if (request.Capacity <= 0)
+            throw new AppException("Table capacity must be greater than zero.");
+
+        var existing = await orderRepository.GetTableByCodeAsync(tableCode, ct);
+        if (existing is not null && existing.Id != id)
+            throw new AppException("Table code already exists.", 409);
+
+        table.TableCode = tableCode;
+        table.Name = name;
+        table.Capacity = request.Capacity;
+        table.Status = request.Status;
+        table.UpdatedAt = DateTime.UtcNow;
+
+        await unitOfWork.SaveChangesAsync(ct);
+        return MapTable(table);
+    }
+
+    public async Task<TableDto> UpdateTableStatusAsync(Guid id, TableStatus status, CancellationToken ct = default)
+    {
+        var table = await orderRepository.GetTableByIdAsync(id, ct)
+            ?? throw new AppException("Table not found.", 404);
+
+        table.Status = status;
+        table.UpdatedAt = DateTime.UtcNow;
+        await unitOfWork.SaveChangesAsync(ct);
+
+        return MapTable(table);
+    }
+
+    public async Task DeleteTableAsync(Guid id, CancellationToken ct = default)
+    {
+        var table = await orderRepository.GetTableByIdAsync(id, ct)
+            ?? throw new AppException("Table not found.", 404);
+
+        if (table.Status == TableStatus.Occupied)
+            throw new AppException("Cannot delete an occupied table.", 400);
+
+        orderRepository.RemoveTable(table);
+        await unitOfWork.SaveChangesAsync(ct);
+    }
+
+    private static TableDto MapTable(CafeTable table) =>
+        new(table.Id, table.TableCode, table.Name, table.Capacity, table.Status.ToString());
 
     public Task<DashboardSummaryDto> GetDashboardSummaryAsync(CancellationToken ct = default)
         => orderRepository.GetDashboardSummaryAsync(ct);
