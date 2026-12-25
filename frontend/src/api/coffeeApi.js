@@ -18,9 +18,24 @@ export const menuApi = {
 export const orderApi = {
   createOrder: (payload) => axiosClient.post('/orders', payload),
   getMyOrders: () => axiosClient.get('/orders/my'),
-  getOrders: (status) => axiosClient.get('/orders', { params: status ? { status } : {} }),
+  getOrders: (params = {}) => {
+    const query = typeof params === 'string' || typeof params === 'number' ? { status: params } : params
+    const cleanParams = Object.fromEntries(
+      Object.entries(query).filter(([, v]) => v !== undefined && v !== null && v !== '')
+    )
+    return axiosClient.get('/orders', { params: cleanParams })
+  },
   updateStatus: (id, status) => axiosClient.patch(`/orders/${id}/status`, { status }),
+  confirmPayment: (id) => axiosClient.post(`/orders/${id}/confirm-payment`),
   getTables: () => axiosClient.get('/tables'),
+}
+
+export const tableApi = {
+  getTables: () => axiosClient.get('/tables'),
+  createTable: (payload) => axiosClient.post('/tables', payload),
+  updateTable: (id, payload) => axiosClient.put(`/tables/${id}`, payload),
+  updateTableStatus: (id, status) => axiosClient.patch(`/tables/${id}/status`, { status }),
+  deleteTable: (id) => axiosClient.delete(`/tables/${id}`),
 }
 
 export const dashboardApi = {
