@@ -52,9 +52,10 @@ export default function AdminPage() {
 
   const handleCreate = (e) => {
     e.preventDefault()
-    if (!form.categoryId && categories.length > 0) return
+    const selectedCategoryId = form.categoryId || categories[0]?.id
+    if (!selectedCategoryId) return
     createMutation.mutate({
-      categoryId: form.categoryId || categories[0]?.id,
+      categoryId: selectedCategoryId,
       name: form.name,
       description: form.description,
       imageUrl: form.imageUrl || null,

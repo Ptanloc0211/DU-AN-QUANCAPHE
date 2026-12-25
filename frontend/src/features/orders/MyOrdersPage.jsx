@@ -47,16 +47,24 @@ export default function MyOrdersPage() {
                 </div>
 
                 <div className="py-3 space-y-1.5">
-                  {order.items.map((item) => (
-                    <div key={item.id} className="flex justify-between text-sm">
-                      <span>
-                        {item.quantity}x {item.productName} ({item.sizeName})
-                        {item.toppings?.length > 0 &&
-                          ` + ${item.toppings.map((t) => t.toppingName).join(', ')}`}
-                      </span>
-                      <span className="font-medium">{formatVnd(item.unitPrice * item.quantity)}</span>
-                    </div>
-                  ))}
+                  {order.items.map((item) => {
+                    const toppingSum = (item.toppings || []).reduce(
+                      (sum, t) => sum + t.toppingPrice,
+                      0
+                    )
+                    return (
+                      <div key={item.id} className="flex justify-between text-sm">
+                        <span>
+                          {item.quantity}x {item.productName} ({item.sizeName})
+                          {item.toppings?.length > 0 &&
+                            ` + ${item.toppings.map((t) => t.toppingName).join(', ')}`}
+                        </span>
+                        <span className="font-medium">
+                          {formatVnd((item.unitPrice + toppingSum) * item.quantity)}
+                        </span>
+                      </div>
+                    )
+                  })}
                 </div>
 
                 <div className="pt-3 border-t border-stone-100 flex justify-between items-center text-sm">

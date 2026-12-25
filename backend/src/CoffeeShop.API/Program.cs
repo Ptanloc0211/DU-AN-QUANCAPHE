@@ -82,7 +82,10 @@ if (app.Environment.IsDevelopment())
     await DbSeeder.SeedAsync(db, hasher);
 }
 
-app.UseHttpsRedirection();
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
 app.UseCors("FrontendPolicy");
 app.UseAuthentication();
 app.UseAuthorization();

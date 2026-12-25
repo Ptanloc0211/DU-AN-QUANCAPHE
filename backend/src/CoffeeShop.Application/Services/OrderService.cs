@@ -177,10 +177,23 @@ public class OrderService(
         return MapOrder(order);
     }
 
+    private static readonly Dictionary<OrderStatus, OrderStatus[]> AllowedStatusTransitions = new()
+    {
+        [OrderStatus.Pending] = [OrderStatus.Confirmed, OrderStatus.Cancelled],
+        [OrderStatus.Confirmed] = [OrderStatus.Brewing, OrderStatus.Cancelled],
+        [OrderStatus.Brewing] = [OrderStatus.Ready, OrderStatus.Cancelled],
+        [OrderStatus.Ready] = [OrderStatus.Completed, OrderStatus.Cancelled],
+        [OrderStatus.Completed] = [],
+        [OrderStatus.Cancelled] = []
+    };
+
     public async Task<OrderDto> UpdateOrderStatusAsync(Guid id, OrderStatus newStatus, CancellationToken ct = default)
     {
         var order = await orderRepository.GetByIdWithDetailsAsync(id, ct)
             ?? throw new AppException("Order not found.", 404);
+
+        if (!AllowedStatusTransitions.TryGetValue(order.Status, out var allowedNext) || !allowedNext.Contains(newStatus))
+            throw new AppException($"Cannot transition order status from {order.Status} to {newStatus}.", 400);
 
         order.Status = newStatus;
         order.UpdatedAt = DateTime.UtcNow;
