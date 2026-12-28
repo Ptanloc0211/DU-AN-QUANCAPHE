@@ -5,18 +5,10 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 5173,
-    proxy: {
-      '/api': {
-        target: 'https://localhost:7001',
-        changeOrigin: true,
-        secure: false,
-      },
-      '/hubs': {
-        target: 'https://localhost:7001',
-        ws: true,
-        changeOrigin: true,
-        secure: false,
-      },
-    },
+  },
+  test: {
+    environment: 'jsdom',
+    globals: true,
+    setupFiles: './src/test/setup.js',
   },
 })
